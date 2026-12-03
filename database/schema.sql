@@ -123,7 +123,7 @@ CREATE TABLE purchase (
     meeting_lat NUMERIC(9, 6),
     meeting_lng NUMERIC(9, 6),
     cancelled_at TIMESTAMP,
-    cancelled_by VARCHAR(10) CHECK (cancelled_by IN ('buyer', 'seller')),
+    cancelled_by VARCHAR(10) CHECK (cancelled_by IN ('buyer', 'seller', 'system')),
     cancel_reason VARCHAR(255),
     CONSTRAINT fk_purchase_users FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
     CONSTRAINT fk_purchase_products FOREIGN KEY (product_id) REFERENCES products(product_id) ON DELETE CASCADE,
