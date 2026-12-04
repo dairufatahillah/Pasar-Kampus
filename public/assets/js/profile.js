@@ -283,3 +283,34 @@
 		districtInput.placeholder = 'Wilayah tidak tersedia';
 	});
 })();
+
+/* Campus picker: the same search-select the onboarding wizard uses, fed by the
+   campuses table so a free-typed name can never be submitted. */
+(() => {
+	const input = document.getElementById('profile-campus');
+	const list = document.getElementById('campusList');
+	const hidden = document.getElementById('campusValue');
+	const data = document.getElementById('campusData');
+
+	if (!input || !list || !hidden || !data || !window.pkCombobox) {
+		return;
+	}
+
+	let campuses = [];
+	try {
+		campuses = JSON.parse(data.textContent || '[]');
+	} catch (error) {
+		console.error(error);
+		return;
+	}
+
+	const campusBox = window.pkCombobox(input, list, hidden, 'Tidak ada kampus yang cocok.');
+	campusBox.setItems(campuses);
+
+	// A campus saved before the list existed may no longer be offered: keep the
+	// text so the user sees what to correct, but clear the submitted value so
+	// the field cannot post a name the backend will reject.
+	if (hidden.value !== '' && campuses.indexOf(hidden.value) === -1) {
+		hidden.value = '';
+	}
+})();

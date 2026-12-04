@@ -27,10 +27,12 @@ $editHref = $editUrl !== '' ? $editUrl : route('/barang/edit') . '?id=' . urlenc
 
 <article class="card">
 	<div class="card-body d-flex flex-column flex-sm-row gap-3 align-items-start">
-		<img class="rounded-3 object-fit-cover flex-shrink-0"
-			src="<?= esc($imageUrl) ?>"
-			alt="<?= esc($nama) ?>" width="110" height="110"
-		>
+		<div class="pk-card-thumb ratio ratio-1x1 flex-shrink-0">
+			<img class="rounded-3 w-100 h-100 object-fit-cover"
+				src="<?= esc($imageUrl) ?>"
+				alt="<?= esc($nama) ?>" width="110" height="110"
+			>
+		</div>
 		<div class="flex-grow-1 d-flex flex-column h-100 w-100">
 			<div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-2">
 				<h2 class="h5 fw-bold text-primary mb-0"><?= esc($nama) ?></h2>

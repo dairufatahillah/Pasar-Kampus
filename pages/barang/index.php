@@ -154,10 +154,10 @@ $orderButtonClass = $activeOrderCount > 0 ? 'btn-primary' : 'btn-outline-primary
             </div>
         </div>
         <div class="col">
-            <div class="card h-100 rounded-2" data-kpi="dijual">
+            <div class="card h-100 rounded-2" data-kpi="tawaran">
                 <div class="card-body d-flex flex-column justify-content-between gap-1">
-                    <span class="text-uppercase small fw-bold text-body-secondary">Sedang Dijual</span>
-                    <strong class="fs-3 fw-bold lh-1 text-body-emphasis"><?= esc((string) $stats['dijual']) ?></strong>
+                    <span class="text-uppercase small fw-bold text-body-secondary">Tawaran Masuk</span>
+                    <strong class="fs-3 fw-bold lh-1 text-body-emphasis"><?= esc((string) $activeOfferCount) ?></strong>
                 </div>
             </div>
         </div>
@@ -194,14 +194,14 @@ $orderButtonClass = $activeOrderCount > 0 ? 'btn-primary' : 'btn-outline-primary
                 <div class="d-flex flex-wrap gap-2">
                     <a class="btn <?= esc($offerButtonClass) ?> position-relative d-inline-flex align-items-center gap-2 px-3" href="<?= esc(route('/barang/tawaran')) ?>">
                         <?php if ($activeOfferCount > 0): ?>
-                            <span class="pk-count-dot badge rounded-pill text-bg-danger position-absolute top-0 start-100 translate-middle"><span class="pk-count-dot__value"><?= (int) $activeOfferCount ?></span><span class="visually-hidden"> tawaran aktif</span></span>
+                            <span class="pk-dot pk-dot--lg position-absolute top-0 start-100 translate-middle"><span class="visually-hidden">Ada tawaran aktif</span></span>
                         <?php endif; ?>
                         <i data-lucide="inbox" class="pk-icon" aria-hidden="true"></i>
                         <span>Lihat Tawaran</span>
                     </a>
                     <a class="btn <?= esc($orderButtonClass) ?> position-relative d-inline-flex align-items-center gap-2 px-3" href="<?= esc(route('/barang/pesanan')) ?>">
                         <?php if ($activeOrderCount > 0): ?>
-                            <span class="pk-count-dot badge rounded-pill text-bg-danger position-absolute top-0 start-100 translate-middle"><span class="pk-count-dot__value"><?= (int) $activeOrderCount ?></span><span class="visually-hidden"> pesanan aktif</span></span>
+                            <span class="pk-dot pk-dot--lg position-absolute top-0 start-100 translate-middle"><span class="visually-hidden">Ada pesanan aktif</span></span>
                         <?php endif; ?>
                         <i data-lucide="shopping-bag" class="pk-icon" aria-hidden="true"></i>
                         <span>Daftar Pesanan</span>

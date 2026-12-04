@@ -42,8 +42,8 @@ $script = $script ?? "";
                             <h2 class="pk-footer-title">Dukungan</h2>
                             <ul class="list-unstyled d-grid gap-2 mb-0">
                                 <li><a href="<?= route('/kebijakan') ?>">Kebijakan</a></li>
-                                <li><a href="<?= route('/panduan-keamanan-cod') ?>">Panduan Keamanan COD</a></li>
-                                <li><a href="<?= route('/syarat-ketentuan') ?>">Syarat &amp; Ketentuan</a></li>
+                                <li><a href="<?= route('/panduan') ?>">Panduan Keamanan COD</a></li>
+                                <li><a href="<?= route('/tos') ?>">Syarat &amp; Ketentuan</a></li>
                             </ul>
                         </div>
                     </div>

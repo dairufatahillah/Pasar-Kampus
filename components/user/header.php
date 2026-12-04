@@ -242,7 +242,7 @@ $accountItems = $isAdmin
             <div class="container">
                 <ol class="breadcrumb mb-0">
                     <li class="breadcrumb-item">
-                        <a class="text-primary" href="<?= esc(route('/')) ?>">Beranda</a>
+                        <a class="text-primary" href="<?= esc(route('/')) ?>">beranda</a>
                     </li>
                     <?php foreach ($breadcrumbs as $index => $crumb): ?>
                         <?php if ($index === array_key_last($breadcrumbs)): ?>

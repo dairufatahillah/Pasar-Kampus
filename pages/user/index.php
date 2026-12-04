@@ -34,6 +34,7 @@ $categories = executeQuery(
     [],
     'fetchAll'
 );
+$campuses = array_map('strval', fetchColumn(executeQuery('SELECT campus_name FROM campuses ORDER BY campus_name')));
 $selectedCategories = array_map('strval', json_decode((string) ($profile['category_ids'] ?? '[]'), true) ?: []);
 $profileName = trim((string) ($profile['name'] ?? '')) ?: 'Pengguna';
 $avatarUrl = trim((string) ($profile['avatar_url'] ?? ''));
@@ -96,7 +97,15 @@ $avatarUrl = $hasAvatar ? $avatarUrl : asset('img/profile-placeholder.webp');
 
                 <div class="col-md-6">
                     <label class="form-label fw-semibold small" for="profile-campus">Asal Kampus</label>
-                    <input class="form-control" id="profile-campus" name="campus" type="text" maxlength="255" value="<?= esc((string) ($profile['campus'] ?? '')) ?>" placeholder="Nama kampus">
+                    <div class="input-group pk-combobox" id="campusBox">
+                        <span class="input-group-text"><i data-lucide="graduation-cap" style="width: 16px;" aria-hidden="true"></i></span>
+                        <input class="form-control" id="profile-campus" type="text" role="combobox"
+                            aria-expanded="false" aria-controls="campusList" aria-autocomplete="list"
+                            autocomplete="off" placeholder="Cari kampus"
+                            value="<?= esc((string) ($profile['campus'] ?? '')) ?>">
+                        <ul class="pk-combobox__list list-unstyled bg-white border rounded-3 shadow-sm py-1" id="campusList" role="listbox" aria-label="Daftar kampus" hidden></ul>
+                        <input type="hidden" name="campus" id="campusValue" value="<?= esc((string) ($profile['campus'] ?? '')) ?>">
+                    </div>
                 </div>
 
                 <div class="col-md-6">
@@ -226,6 +235,7 @@ $avatarUrl = $hasAvatar ? $avatarUrl : asset('img/profile-placeholder.webp');
 
 <?php Component::flush(); ?>
 <script src="<?= asset('js/lib/cropper.min.js') ?>"></script>
+<script type="application/json" id="campusData"><?= json_encode($campuses, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?></script>
 <script src="<?= asset('js/combobox.js') ?>"></script>
 <script src="<?= asset('js/profile.js') ?>"></script>
 <?php $scripts = Component::endFlush(); ?>

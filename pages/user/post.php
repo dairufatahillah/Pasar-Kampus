@@ -79,6 +79,12 @@ function update_profile(): string
         (array) ($result['preferences'] ?? []),
         static fn ($id): bool => is_string($id) && ctype_digit($id) && (int) $id > 0
     )));
+
+    // Campus comes from the campuses table, so anything else is a forged or
+    // stale value rather than a typo the user can fix.
+    if (!fetch(executeQuery('SELECT 1 FROM campuses WHERE campus_name = ? LIMIT 1', [$campus]))) {
+        throw new InvalidArgumentException('Pilih kampus dari daftar.');
+    }
     if ($preferences !== []) {
         $placeholders = implode(',', array_fill(0, count($preferences), '?'));
         $validCount = (int) fetch(executeQuery("SELECT COUNT(*) AS total FROM categories WHERE categories_id IN ({$placeholders})", $preferences))['total'];

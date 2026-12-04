@@ -25,17 +25,19 @@ $barang = fetchAll(executeQuery(
 
 <main class="flex-grow-1">
     <!-- ================= 1. HERO SECTION - Pusat Jual-Beli Barang Bekas ================= -->
-    <section class="pk-hero py-6 border-bottom">
+    <section class="pk-hero border-bottom">
         <div class="container">
-            <div class="row align-items-center gx-4 gy-5">
-                <div class="col-lg-6">
-                    <h1 class="display-5 fw-bold text-primary">
-                        Pusat <u>Jual-Beli</u><br>
-                        Barang Bekas
-                    </h1>
-                    <p class="fs-5 text-body-secondary mt-3 mb-4">
-                        Temukan barang preloved yang sesuai kebutuhanmu, mulai dari perlengkapan kuliah hingga kebutuhan sehari-hari.
-                    </p>
+            <div class="row align-items-center gx-4 gy-5 flex-column-reverse flex-lg-row">
+                <div class="col-lg-6 d-flex flex-column justify-content-between align-items-start" style="min-height: 20rem;">
+                    <div>
+                        <h1 class="display-5 fw-bold text-primary">
+                            Pusat <u>Jual-Beli</u><br>
+                            Barang Bekas
+                        </h1>
+                        <p class="fs-5 text-body-secondary mt-3">
+                            Temukan barang preloved yang sesuai kebutuhanmu, mulai dari perlengkapan kuliah hingga kebutuhan sehari-hari.
+                        </p>
+                    </div>
                     <a href="<?= route('/explore') ?>" class="btn btn-primary btn-lg d-inline-flex align-items-center gap-3">
                         <i data-lucide="shopping-cart" class="pk-icon pk-icon--md" aria-hidden="true"></i>
                         Mulai Belanja
@@ -60,7 +62,7 @@ $barang = fetchAll(executeQuery(
                         <img class="pk-orbit-cart" src="<?= asset('img/icon-inv.svg') ?>" alt="Keranjang belanja PasarKampus">
                         <span class="pk-bubble pk-bubble--dark pk-bubble--heart"><i data-lucide="heart"></i></span>
                         <span class="pk-bubble pk-bubble--lime pk-bubble--share"><i data-lucide="share-2"></i></span>
-                        <span class="pk-bubble pk-bubble--dark pk-bubble--play"><i data-lucide="play"></i></span>
+                        <span class="pk-bubble pk-bubble--dark pk-bubble--play"><i data-lucide="shopping-cart"></i></span>
                         <span class="pk-bubble pk-bubble--lime pk-bubble--pin"><i data-lucide="map-pin"></i></span>
                     </div>
                 </div>

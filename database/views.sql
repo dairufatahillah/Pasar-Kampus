@@ -376,7 +376,17 @@ LEFT JOIN LATERAL (
     WHERE a.product_id = p.product_id
     ORDER BY a.attachment_type, a.attachment_id
     LIMIT 1
-) img ON TRUE;
+) img ON TRUE
+-- Canonical row order for every reader of this view: live transactions first,
+-- pickup before appointment, finished and cancelled last. Newest first inside a
+-- rank. Both order pages and the header dots read this view, so the order lives
+-- here rather than in each caller.
+ORDER BY CASE
+        WHEN pu.cancelled_at IS NOT NULL THEN 3
+        WHEN i.invoice_id IS NOT NULL THEN 2
+        WHEN pu.meeting_lat IS NOT NULL AND pu.meeting_lng IS NOT NULL THEN 0
+        ELSE 1
+    END, pu.created_at DESC, pu.purchase_id DESC;
 
 -- Header notification dots: one row per user. Every flag is a state, not a
 -- read/unread mark, so it clears when the offer or purchase resolves.

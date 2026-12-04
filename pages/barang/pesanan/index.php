@@ -91,17 +91,10 @@ if ($page > $totalPages) {
     redirect('/barang/pesanan' . ($redirectParams !== [] ? '?' . http_build_query($redirectParams) : ''), 302);
 }
 
+// Row order (pickup, appointment, then finished/cancelled) is defined by
+// v_purchase_history, so both order pages agree without repeating it.
 $items = fetchAll(executeQuery(
     'SELECT * FROM v_purchase_history WHERE ' . $where
-    // Live transactions first, in the order the seller acts on them: the item is
-    // waiting to be picked up, then the meeting is still to be agreed. Finished
-    // and cancelled rows sink to the bottom.
-    . " ORDER BY CASE status
-            WHEN 'pickup' THEN 0
-            WHEN 'appointment' THEN 1
-            WHEN 'done' THEN 2
-            ELSE 3
-        END, created_at DESC, purchase_id DESC"
     . ' LIMIT CAST(? AS integer) OFFSET CAST(? AS integer)',
     array_merge($params, [$perPage, ($page - 1) * $perPage])
 ));
@@ -147,6 +140,8 @@ $badgeMap = [
 $cardMap = [
     'appointment' => 'card rounded-3 border-warning bg-warning bg-opacity-10',
     'pickup' => 'card rounded-3 border-info bg-info bg-opacity-10',
+    'done' => 'card rounded-3 border-0 bg-body-tertiary',
+    'cancelled' => 'card rounded-3 border-0 bg-body-tertiary',
 ];
 
 // Same states also carry the "needs action" cue from the offer inbox: a coloured

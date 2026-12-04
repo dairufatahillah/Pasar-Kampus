@@ -672,8 +672,12 @@ img {
 
 /* 10. Hero shell — spacing and typography come from Bootstrap utilities */
 .pk-hero {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
 	background: linear-gradient(180deg, #FFFFFF, #F8FAFC);
 	overflow: hidden;
+	min-height: calc(85vh);
 }
 .pk-step {
 	display: flex;

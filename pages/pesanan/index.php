@@ -65,6 +65,10 @@ $totalRow = fetch(executeQuery('SELECT COUNT(*) AS total FROM v_purchase_history
 $total = (int) ($totalRow['total'] ?? 0);
 $totalPages = max(1, (int) ceil($total / $perPage));
 
+// First paint: the filter panel stays collapsed unless the URL carries a query.
+// The router's own `url` parameter is always present, so it is not counted.
+$sidebarHidden = array_diff_key($_GET, ['url' => true]) === [];
+
 $queryBase = [];
 if ($q !== '') {
     $queryBase['q'] = $q;
@@ -87,9 +91,11 @@ if ($page > $totalPages) {
     redirect('/pesanan' . ($redirectParams !== [] ? '?' . http_build_query($redirectParams) : ''), 302);
 }
 
+// Row order (pickup, appointment, then finished/cancelled) is defined by
+// v_purchase_history, so both order pages agree without repeating it.
 $items = fetchAll(executeQuery(
     'SELECT * FROM v_purchase_history WHERE ' . $where
-    . ' ORDER BY created_at DESC, purchase_id DESC LIMIT CAST(? AS integer) OFFSET CAST(? AS integer)',
+    . ' LIMIT CAST(? AS integer) OFFSET CAST(? AS integer)',
     array_merge($params, [$perPage, ($page - 1) * $perPage])
 ));
 
@@ -128,6 +134,21 @@ $badgeMap = [
     'done' => ['class' => 'bg-success-subtle text-success-emphasis', 'icon' => 'circle-check-big', 'label' => 'Selesai'],
     'cancelled' => ['class' => 'bg-secondary-subtle text-secondary-emphasis', 'icon' => 'x-circle', 'label' => 'Dibatalkan'],
 ];
+
+// Live states carry the offer-inbox tint so the row reads as in progress;
+// finished and cancelled rows drop to the flat muted surface.
+$cardMap = [
+    'appointment' => 'card rounded-3 border-warning bg-warning bg-opacity-10',
+    'pickup' => 'card rounded-3 border-info bg-info bg-opacity-10',
+    'done' => 'card rounded-3 border-0 bg-body-tertiary',
+    'cancelled' => 'card rounded-3 border-0 bg-body-tertiary',
+];
+
+// The Detail button takes the state's colour while the transaction is live.
+$buttonMap = [
+    'appointment' => 'btn-warning',
+    'pickup' => 'btn-info',
+];
 ?>
 
 <?php Component::flush() ?>
@@ -135,18 +156,18 @@ $badgeMap = [
 <?php $styles = Component::endFlush() ?>
 
 <?php Component::include('user/header', [
-    'title' => 'Riwayat Pembelian',
+    'title' => 'Riwayat Pesanan',
     'styles' => $styles,
 ]); ?>
 
 <main class="container py-4 py-lg-5">
 
     <?php Component::include('common/banner', [
-        'title' => 'Riwayat Pembelian',
-        'subtitle' => 'Semua transaksi pembelianmu dari penjual, lengkap dengan statusnya.',
+        'title' => 'Riwayat Pesanan',
+        'subtitle' => 'Lihat semua detail dan status transaksi pesananmu.',
     ]) ?>
 
-    <div class="pk-catalog-layout" id="catalogLayout">
+    <div class="pk-catalog-layout<?= $sidebarHidden ? ' is-sidebar-hidden' : '' ?>" id="catalogLayout">
         <aside class="pk-catalog-sidebar">
             <div class="offcanvas-lg offcanvas-start" tabindex="-1" id="catalogSidebar" aria-labelledby="riwayatSidebarLabel">
                 <div class="offcanvas-header">
@@ -241,11 +262,13 @@ $badgeMap = [
                         $badge = $badgeMap[$itemStatus];
                         $muted = in_array($itemStatus, ['done', 'cancelled'], true);
                         ?>
-                        <article class="card rounded-3">
+                        <article class="<?= esc($cardMap[$itemStatus]) ?>">
                             <div class="card-body d-flex flex-wrap flex-sm-nowrap align-items-center gap-3 p-3">
-                                <img src="<?= esc((string) $item['thumbnail']) ?>" alt="<?= esc((string) $item['product_title']) ?>"
-                                    width="64" height="64" loading="lazy"
-                                    class="rounded-2 object-fit-cover flex-shrink-0 <?= $muted ? 'opacity-75' : 'bg-body-tertiary' ?>">
+                                <span class="pk-thumb-pair__product border-secondary">
+                                    <img src="<?= esc((string) $item['thumbnail']) ?>" alt="<?= esc((string) $item['product_title']) ?>"
+                                        width="56" height="56" loading="lazy"
+                                        class="<?= $muted ? 'opacity-75' : '' ?>">
+                                </span>
                                 <div class="flex-grow-1 min-w-0">
                                     <h2 class="h6 fw-bold mb-1 <?= $muted ? 'text-body-secondary' : 'text-body-emphasis' ?>"><?= esc((string) $item['product_title']) ?></h2>
                                     <div class="d-flex flex-wrap align-items-center gap-2">
@@ -256,7 +279,7 @@ $badgeMap = [
                                     </div>
                                 </div>
                                 <div class="flex-shrink-0 ms-auto">
-                                    <a class="btn btn-sm btn-outline-primary" href="<?= esc(route('/pesanan/detail?id=' . (int) $item['purchase_id'])) ?>" aria-label="Lihat detail transaksi <?= esc((string) $item['product_title']) ?>">Detail</a>
+                                    <a class="btn btn-sm <?= esc($buttonMap[$itemStatus] ?? 'btn-outline-primary') ?>" href="<?= esc(route('/pesanan/detail?id=' . (int) $item['purchase_id'])) ?>" aria-label="Lihat detail transaksi <?= esc((string) $item['product_title']) ?>">Detail</a>
                                 </div>
                             </div>
                         </article>
