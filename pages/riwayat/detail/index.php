@@ -165,12 +165,20 @@ $waText = rawurlencode('Halo ' . $party['name'] . ', saya terkait transaksi ' . 
                     </ol>
 
                     <?php if ($status === 'cancelled'): ?>
+                        <?php
+                        $cancelledByLabel = match ($purchase['cancelled_by']) {
+                            'buyer' => 'Pembeli',
+                            'seller' => 'Penjual',
+                            'system' => 'Sistem',
+                            default => 'Sistem',
+                        };
+                        ?>
                         <div class="pk-cancel-note mt-4">
                             <h3 class="h6 fw-bold text-danger-emphasis mb-2 d-inline-flex align-items-center gap-2">
                                 <i data-lucide="circle-x" class="pk-icon--sm" aria-hidden="true"></i>Pembatalan Transaksi
                             </h3>
                             <p class="mb-1"><span class="fw-semibold">Alasan:</span> <?= esc((string) $purchase['cancel_reason']) ?></p>
-                            <p class="small text-body-secondary mb-0">Dibatalkan oleh <?= $purchase['cancelled_by'] === 'buyer' ? 'Pembeli' : 'Penjual' ?> &middot; <?= esc($datetime((string) $purchase['cancelled_at'])) ?></p>
+                            <p class="small text-body-secondary mb-0">Dibatalkan oleh <?= esc($cancelledByLabel) ?> &middot; <?= esc($datetime((string) $purchase['cancelled_at'])) ?></p>
                         </div>
                     <?php endif; ?>
                 </div>

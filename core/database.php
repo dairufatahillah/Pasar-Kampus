@@ -6,9 +6,14 @@ $port   = $_ENV['DB_PORT'] ?? getenv('DB_PORT') ?: '5432';
 $db     = $_ENV['DB_NAME'] ?? $_ENV['DB_DATABASE'] ?? getenv('DB_NAME') ?: getenv('DB_DATABASE') ?: 'pasar_kampus';
 $user   = $_ENV['DB_USER'] ?? $_ENV['DB_USERNAME'] ?? getenv('DB_USER') ?: getenv('DB_USERNAME') ?: 'postgres';
 $pass   = $_ENV['DB_PASS'] ?? $_ENV['DB_PASSWORD'] ?? getenv('DB_PASS') ?: getenv('DB_PASSWORD') ?: 'postgres';
+$sslmode = $_ENV['DB_SSLMODE'] ?? getenv('DB_SSLMODE') ?: (($host === '127.0.0.1' || $host === 'localhost') ? 'disable' : 'prefer');
 
 try {
-    $pdo = new PDO("$driver:host=$host;port=$port;dbname=$db", $user, $pass);
+    $dsn = "$driver:host=$host;port=$port;dbname=$db";
+    if ($driver === 'pgsql') $dsn .= ";sslmode=$sslmode";
+    
+    $pdo = new PDO($dsn, $user, $pass);
+
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 } catch (PDOException $e) {
     die("Koneksi database gagal: " . $e->getMessage());

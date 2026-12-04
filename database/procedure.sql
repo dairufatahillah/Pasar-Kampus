@@ -2,6 +2,44 @@
 -- Every lifecycle write goes through these functions; direct SQL is for migration
 -- and seed only. All mutations lock the relevant row with FOR UPDATE.
 
+-- Purchase: auto-cancel pending transactions that have exceeded 7 days since created_at.
+-- The transaction-local GUC stops the sweep triggers from re-running this UPDATE.
+DROP FUNCTION IF EXISTS cancel_expired_purchases();
+CREATE OR REPLACE FUNCTION cancel_expired_purchases()
+RETURNS INT
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_cancelled_count INT;
+BEGIN
+    IF COALESCE(current_setting('pasar_kampus.sweeping', true), '') = 'on' THEN
+        RETURN 0;
+    END IF;
+
+    PERFORM set_config('pasar_kampus.sweeping', 'on', true);
+
+    UPDATE purchase pu
+    SET cancelled_at = CURRENT_TIMESTAMP,
+        cancelled_by = 'system',
+        cancel_reason = 'Melewati batas waktu maksimal transaksi 7 hari',
+        updated_at = CURRENT_TIMESTAMP
+    WHERE pu.cancelled_at IS NULL
+      AND pu.created_at IS NOT NULL
+      AND CURRENT_TIMESTAMP > pu.created_at + INTERVAL '7 days'
+      AND NOT EXISTS (
+          SELECT 1
+          FROM invoice i
+          WHERE i.purchase_id = pu.purchase_id
+      );
+
+    GET DIAGNOSTICS v_cancelled_count = ROW_COUNT;
+
+    PERFORM set_config('pasar_kampus.sweeping', 'off', true);
+
+    RETURN v_cancelled_count;
+END;
+$$;
+
 -- Offer: buyer places or replaces an offer on an available product.
 DROP FUNCTION IF EXISTS place_offer(integer, integer, numeric);
 CREATE OR REPLACE FUNCTION place_offer(p_product_id INT, p_user_id INT, p_price NUMERIC)
@@ -11,9 +49,10 @@ AS $$
 DECLARE
     v_price NUMERIC(19, 0);
     v_seller INT;
+    v_status VARCHAR(255);
     v_offer_id INT;
 BEGIN
-    SELECT price, user_id INTO v_price, v_seller
+    SELECT price, user_id, status INTO v_price, v_seller, v_status
     FROM products
     WHERE product_id = p_product_id
     FOR UPDATE;
@@ -22,9 +61,15 @@ BEGIN
         RAISE EXCEPTION 'Produk % tidak ditemukan', p_product_id;
     END IF;
 
+    IF v_status <> 'Tersedia' THEN
+        RAISE EXCEPTION 'Produk tidak tersedia (%)', v_status;
+    END IF;
+
     IF v_seller = p_user_id THEN
         RAISE EXCEPTION 'Penjual tidak dapat menawar produk sendiri';
     END IF;
+
+    PERFORM cancel_expired_purchases();
 
     IF EXISTS (
         SELECT 1 FROM purchase
@@ -69,6 +114,7 @@ DECLARE
     v_offer offer%ROWTYPE;
     v_seller INT;
     v_product_price NUMERIC(19, 0);
+    v_product_status VARCHAR(255);
 BEGIN
     SELECT * INTO v_offer
     FROM offer
@@ -87,9 +133,17 @@ BEGIN
         RAISE EXCEPTION 'Offer % sudah pada stage 2', p_offer_id;
     END IF;
 
-    SELECT user_id INTO v_seller
+    SELECT user_id, status INTO v_seller, v_product_status
     FROM products
     WHERE product_id = v_offer.product_id;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Produk % tidak ditemukan', v_offer.product_id;
+    END IF;
+
+    IF v_product_status <> 'Tersedia' THEN
+        RAISE EXCEPTION 'Produk tidak tersedia (%)', v_product_status;
+    END IF;
 
     IF p_actor_id <> v_seller THEN
         RAISE EXCEPTION 'Hanya penjual yang dapat mengajukan tawar banding';
@@ -126,6 +180,7 @@ AS $$
 DECLARE
     v_offer offer%ROWTYPE;
     v_seller INT;
+    v_product_status VARCHAR(255);
     v_purchase_id INT;
 BEGIN
     SELECT * INTO v_offer
@@ -141,9 +196,17 @@ BEGIN
         RAISE EXCEPTION 'Offer % sudah CLOSED', p_offer_id;
     END IF;
 
-    SELECT user_id INTO v_seller
+    SELECT user_id, status INTO v_seller, v_product_status
     FROM products
     WHERE product_id = v_offer.product_id;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Produk % tidak ditemukan', v_offer.product_id;
+    END IF;
+
+    IF v_product_status <> 'Tersedia' THEN
+        RAISE EXCEPTION 'Produk tidak tersedia (%)', v_product_status;
+    END IF;
 
     IF v_offer.stage = 1 THEN
         IF p_actor_id <> v_seller THEN
@@ -159,6 +222,8 @@ BEGIN
     FROM products
     WHERE product_id = v_offer.product_id
     FOR UPDATE;
+
+    PERFORM cancel_expired_purchases();
 
     IF EXISTS (
         SELECT 1 FROM purchase
@@ -207,6 +272,8 @@ BEGIN
     IF v_product.user_id = p_user_id THEN
         RAISE EXCEPTION 'Penjual tidak dapat membeli produk sendiri';
     END IF;
+
+    PERFORM cancel_expired_purchases();
 
     IF EXISTS (
         SELECT 1 FROM purchase
@@ -266,6 +333,12 @@ BEGIN
         SELECT 1 FROM invoice WHERE purchase_id = p_purchase_id
     ) THEN
         RAISE EXCEPTION 'Purchase % sudah memiliki invoice', p_purchase_id;
+    END IF;
+
+    IF v_purchase.created_at IS NOT NULL
+       AND CURRENT_TIMESTAMP > v_purchase.created_at + INTERVAL '7 days'
+    THEN
+        RAISE EXCEPTION 'Purchase % sudah melewati batas waktu maksimal transaksi 7 hari', p_purchase_id;
     END IF;
 
     SELECT user_id INTO v_seller
@@ -439,6 +512,111 @@ AS $$
         ) THEN 'NIM sudah digunakan pengguna lain.'
     END;
 $$;
+
+-- Trigger function: auto-cancel a pending purchase row when inserted or updated
+-- after exceeding 7 days from created_at without an invoice.
+DROP TRIGGER IF EXISTS trg_purchase_timeout_before_row ON purchase;
+DROP FUNCTION IF EXISTS trg_purchase_check_timeout();
+CREATE OR REPLACE FUNCTION trg_purchase_check_timeout()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    IF NEW.cancelled_at IS NULL
+       AND NEW.created_at IS NOT NULL
+       AND CURRENT_TIMESTAMP > NEW.created_at + INTERVAL '7 days'
+       AND (
+           TG_OP = 'INSERT'
+           OR NOT EXISTS (
+               SELECT 1
+               FROM invoice i
+               WHERE i.purchase_id = NEW.purchase_id
+           )
+       )
+    THEN
+        IF TG_OP = 'UPDATE' THEN
+            NEW.meeting_lat := OLD.meeting_lat;
+            NEW.meeting_lng := OLD.meeting_lng;
+        END IF;
+        NEW.cancelled_at := CURRENT_TIMESTAMP;
+        NEW.cancelled_by := 'system';
+        NEW.cancel_reason := 'Melewati batas waktu maksimal transaksi 7 hari';
+        NEW.updated_at := CURRENT_TIMESTAMP;
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_purchase_timeout_before_row
+    BEFORE INSERT OR UPDATE ON purchase
+    FOR EACH ROW
+    EXECUTE FUNCTION trg_purchase_check_timeout();
+
+-- Trigger function: sweep any other overdue pending purchases on purchase DML.
+-- cancel_expired_purchases() guards itself with a transaction-local GUC, so the
+-- sweep's own UPDATE cannot re-enter.
+DROP TRIGGER IF EXISTS trg_purchase_timeout_before_stmt ON purchase;
+DROP TRIGGER IF EXISTS trg_purchase_timeout_after_stmt ON purchase;
+DROP FUNCTION IF EXISTS trg_purchase_sweep_expired();
+CREATE OR REPLACE FUNCTION trg_purchase_sweep_expired()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    PERFORM cancel_expired_purchases();
+
+    RETURN NULL;
+END;
+$$;
+
+CREATE TRIGGER trg_purchase_timeout_before_stmt
+    BEFORE INSERT ON purchase
+    FOR EACH STATEMENT
+    EXECUTE FUNCTION trg_purchase_sweep_expired();
+
+CREATE TRIGGER trg_purchase_timeout_after_stmt
+    AFTER UPDATE ON purchase
+    FOR EACH STATEMENT
+    EXECUTE FUNCTION trg_purchase_sweep_expired();
+
+-- Trigger function: reject creating an invoice for a cancelled or expired purchase.
+DROP TRIGGER IF EXISTS trg_invoice_reject_expired_purchase ON invoice;
+DROP FUNCTION IF EXISTS trg_invoice_check_purchase_timeout();
+CREATE OR REPLACE FUNCTION trg_invoice_check_purchase_timeout()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_purchase purchase%ROWTYPE;
+BEGIN
+    SELECT * INTO v_purchase
+    FROM purchase
+    WHERE purchase_id = NEW.purchase_id
+    FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Purchase % tidak ditemukan', NEW.purchase_id;
+    END IF;
+
+    IF v_purchase.cancelled_at IS NOT NULL THEN
+        RAISE EXCEPTION 'Purchase % sudah dibatalkan', NEW.purchase_id;
+    END IF;
+
+    IF v_purchase.created_at IS NOT NULL
+       AND CURRENT_TIMESTAMP > v_purchase.created_at + INTERVAL '7 days'
+    THEN
+        RAISE EXCEPTION 'Purchase % sudah melewati batas waktu maksimal transaksi 7 hari', NEW.purchase_id;
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_invoice_reject_expired_purchase
+    BEFORE INSERT ON invoice
+    FOR EACH ROW
+    EXECUTE FUNCTION trg_invoice_check_purchase_timeout();
 
 -- Read model: category ids from the user's newest profile, as a JSON array.
 DROP FUNCTION IF EXISTS user_preferred_category_ids(integer);

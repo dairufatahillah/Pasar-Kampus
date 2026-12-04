@@ -34,6 +34,13 @@ $profileName = $isAdmin ? 'Administrator' : 'No Name';
 $profileEmail = (string) ($session['email'] ?? '');
 $avatarUrl = '';
 
+// Expiry sweep is a maintenance job, not per-request work: run at most once a minute.
+$lastSweep = (int) ($_SESSION['expiry_sweep_at'] ?? 0);
+if (time() - $lastSweep >= 60) {
+    executeQuery('SELECT cancel_expired_purchases()');
+    $_SESSION['expiry_sweep_at'] = time();
+}
+
 if ($isLoggedIn) {
     $headerUser = executeQuery(
         'SELECT name, email, avatar_path FROM v_user_header WHERE user_id = ?',

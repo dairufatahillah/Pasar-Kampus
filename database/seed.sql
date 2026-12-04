@@ -165,16 +165,16 @@ SELECT buyers.user_id, p.product_id, seed.amount, seed.lat, seed.lng,
 FROM (VALUES
     ('sando@test.com', 'Buku Algoritma dan Pemrograman', 85000,
      NULL::numeric, NULL::numeric, NULL::timestamp, NULL::varchar, NULL::varchar,
-     TIMESTAMP '2026-04-01 09:10:00'),
+     CURRENT_TIMESTAMP - INTERVAL '6 days'),
     ('bima.dummy@pasarkampus.local', 'Novel Laut Bercerita', 55000,
      -7.952700::numeric, 112.614500::numeric, NULL::timestamp, NULL::varchar, NULL::varchar,
-     TIMESTAMP '2026-04-02 10:20:00'),
+     CURRENT_TIMESTAMP - INTERVAL '5 days'),
     ('fami@test.com', 'Kalkulator Scientific', 95000,
      -7.953100::numeric, 112.615200::numeric, NULL::timestamp, NULL::varchar, NULL::varchar,
-     TIMESTAMP '2026-04-03 11:30:00'),
+     CURRENT_TIMESTAMP - INTERVAL '4 days'),
     ('fami@test.com', 'Keyboard Mechanical 87 Keys', 320000,
-     NULL::numeric, NULL::numeric, TIMESTAMP '2026-04-04 12:40:00', 'buyer', 'Berubah pikiran',
-     TIMESTAMP '2026-04-04 12:40:00')
+     NULL::numeric, NULL::numeric, CURRENT_TIMESTAMP - INTERVAL '2 days', 'buyer', 'Berubah pikiran',
+     CURRENT_TIMESTAMP - INTERVAL '2 days')
 ) AS seed(buyer_email, item_name, amount, lat, lng,
           cancelled_at, cancelled_by, cancel_reason, created_at)
 JOIN users buyers ON buyers.email = seed.buyer_email
@@ -217,7 +217,7 @@ WITH proof AS (
     RETURNING attachment_id
 )
 INSERT INTO invoice (purchase_id, attachment_id, pay, return, method, created_at)
-SELECT pu.purchase_id, proof.attachment_id, 100000, 5000, 'Tunai', TIMESTAMP '2026-04-03 13:00:00'
+SELECT pu.purchase_id, proof.attachment_id, 100000, 5000, 'Tunai', CURRENT_TIMESTAMP - INTERVAL '3 days'
 FROM proof
 JOIN purchase pu ON pu.cancelled_at IS NULL
 JOIN products p ON p.product_id = pu.product_id
