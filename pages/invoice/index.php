@@ -61,12 +61,12 @@ $invoicedAt = format_tanggal((string) $invoice['invoiced_at']) . ', ' . date('H:
                                     <td><?= esc($invoiceCode) ?></td>
                                 </tr>
                                 <tr>
-                                    <th scope="row">ID Transaksi</th>
-                                    <td><a href="<?= esc($detailUrl) ?>"><?= esc($transactionCode) ?></a></td>
+                                    <th scope="row">Tanggal</th>
+                                    <td><?= esc($invoicedAt) ?></td>
                                 </tr>
                                 <tr>
                                     <th scope="row">Barang</th>
-                                    <td><a href="<?= esc($productUrl) ?>"><?= esc((string) $invoice['product_title']) ?></a></td>
+                                    <td><?= esc((string) $invoice['product_title']) ?></td>
                                 </tr>
                                 <tr>
                                     <th scope="row">Penjual</th>
@@ -81,20 +81,16 @@ $invoicedAt = format_tanggal((string) $invoice['invoiced_at']) . ', ' . date('H:
                                     <td><?= esc((string) $invoice['method']) ?></td>
                                 </tr>
                                 <tr>
-                                    <th scope="row">Total Transaksi</th>
-                                    <td><?= esc(format_rupiah((int) $invoice['amount'])) ?></td>
+                                    <th scope="row">Total</th>
+                                    <td class="text-end"><?= esc(format_rupiah((int) $invoice['amount'])) ?></td>
                                 </tr>
                                 <tr>
-                                    <th scope="row">Dibayar</th>
-                                    <td><?= esc(format_rupiah((int) $invoice['pay'])) ?></td>
+                                    <th scope="row">Bayar</th>
+                                    <td class="text-end"><?= esc(format_rupiah((int) $invoice['pay'])) ?></td>
                                 </tr>
                                 <tr>
                                     <th scope="row">Kembalian</th>
-                                    <td><?= esc(format_rupiah((int) $invoice['change_amount'])) ?></td>
-                                </tr>
-                                <tr>
-                                    <th scope="row">Tanggal Invoice</th>
-                                    <td><?= esc($invoicedAt) ?></td>
+                                    <td class="text-end"><?= esc(format_rupiah((int) $invoice['change_amount'])) ?></td>
                                 </tr>
                             </tbody>
                         </table>

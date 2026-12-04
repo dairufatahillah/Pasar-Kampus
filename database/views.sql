@@ -71,7 +71,6 @@ FROM (
             ELSE l.lifecycle
         END AS lifecycle_label,
         l.moderation_note,
-        COALESCE(l.delivery_methods, 'COD') AS method,
         l.created_at,
         COALESCE(c.category_name, 'Lainnya') AS category,
         COALESCE(prof.name, 'Penjual Kampus') AS seller_name,
@@ -222,11 +221,12 @@ SELECT categories_id AS id, category_name AS name
 FROM categories
 ORDER BY category_name ASC;
 
+-- Campus filter options for /explore. Reads the master table so the admin
+-- page is authoritative; DISTINCT guards against legacy duplicate names.
 CREATE OR REPLACE VIEW v_campuses AS
-SELECT DISTINCT campus
-FROM user_profiles
-WHERE campus IS NOT NULL AND TRIM(campus) <> ''
-ORDER BY campus ASC;
+SELECT DISTINCT campus_name AS campus
+FROM campuses
+ORDER BY campus_name ASC;
 
 -- Header profile summary: newest profile name plus its avatar path, one row per user.
 CREATE OR REPLACE VIEW v_user_header AS
@@ -263,6 +263,7 @@ SELECT
         'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=300') AS thumbnail,
     COALESCE(buyer.name, 'Pembeli Kampus') AS buyer_name,
     buyer.phone AS buyer_phone,
+    buyer.avatar AS buyer_avatar,
     COALESCE(seller.name, 'Penjual Kampus') AS seller_name,
     CASE
         WHEN o.status = 'CLOSED' THEN 'ditutup'
@@ -277,8 +278,11 @@ SELECT
 FROM offer o
 JOIN products p ON p.product_id = o.product_id
 LEFT JOIN LATERAL (
-    SELECT name, phone FROM user_profiles
-    WHERE user_id = o.user_id ORDER BY profile_id DESC LIMIT 1
+    SELECT prof.name, prof.phone, NULLIF(TRIM(att.file_path), '') AS avatar
+    FROM user_profiles prof
+    LEFT JOIN attachments att ON att.attachment_id = prof.attachment_id
+    WHERE prof.user_id = o.user_id
+    ORDER BY prof.profile_id DESC LIMIT 1
 ) buyer ON TRUE
 LEFT JOIN LATERAL (
     SELECT name FROM user_profiles
@@ -319,6 +323,7 @@ SELECT
         'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=300') AS thumbnail,
     COALESCE(buyer.name, 'Pembeli Kampus') AS buyer_name,
     buyer.phone AS buyer_phone,
+    buyer.avatar AS buyer_avatar,
     COALESCE(buyer.location, 'Area Kampus') AS buyer_location,
     COALESCE(seller.name, 'Penjual Kampus') AS seller_name,
     seller.phone AS seller_phone,
@@ -337,6 +342,7 @@ LEFT JOIN invoice i ON i.purchase_id = pu.purchase_id
 LEFT JOIN attachments proof ON proof.attachment_id = i.attachment_id
 LEFT JOIN LATERAL (
     SELECT prof.name, prof.phone,
+        NULLIF(TRIM(att.file_path), '') AS avatar,
         COALESCE(
             NULLIF(CONCAT_WS(', ',
                 NULLIF(TRIM(prof.district), ''),
@@ -344,6 +350,7 @@ LEFT JOIN LATERAL (
             NULLIF(TRIM(prof.campus), '')
         ) AS location
     FROM user_profiles prof
+    LEFT JOIN attachments att ON att.attachment_id = prof.attachment_id
     WHERE prof.user_id = pu.user_id
     ORDER BY prof.profile_id DESC
     LIMIT 1
@@ -384,7 +391,7 @@ SELECT
     ) AS has_counter_offer,
     EXISTS (
         SELECT 1 FROM v_offer_inbox i
-        WHERE i.seller_id = u.user_id AND i.status = 'OPEN'
+        WHERE i.seller_id = u.user_id AND i.status = 'OPEN' AND i.stage = 1
     ) AS has_seller_offer,
     EXISTS (
         SELECT 1 FROM v_purchase_history p

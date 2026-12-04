@@ -98,10 +98,10 @@ $stats = is_array($statsRow)
     ? $statsRow
     : ['barang' => 0, 'dijual' => 0, 'pesanan' => 0, 'terjual' => 0];
 
-// Seller-level activity counters for the strip: open offers of any stage, and
-// purchases that are neither finished nor cancelled.
+// Seller-level activity counters for the strip: offers still waiting for the
+// seller's answer (stage 1), and purchases that are neither finished nor cancelled.
 $activeOfferRow = fetch(executeQuery(
-    "SELECT COUNT(*) AS total FROM v_offer_inbox WHERE seller_id = ? AND status = 'OPEN'",
+    "SELECT COUNT(*) AS total FROM v_offer_inbox WHERE seller_id = ? AND status = 'OPEN' AND stage = 1",
     [$userId]
 ));
 $activeOfferCount = (int) ($activeOfferRow['total'] ?? 0);

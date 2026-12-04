@@ -418,6 +418,28 @@ BEGIN
 END;
 $$;
 
+-- Profile: first identity conflict for a phone/NIM pair, or NULL when both are
+-- free. p_profile_id is the row being updated; 0 means a new profile.
+DROP FUNCTION IF EXISTS profile_identity_conflict(integer, text, text);
+CREATE OR REPLACE FUNCTION profile_identity_conflict(
+    p_profile_id integer,
+    p_phone text,
+    p_student_number text
+) RETURNS text
+LANGUAGE sql STABLE
+AS $$
+    SELECT CASE
+        WHEN EXISTS (
+            SELECT 1 FROM user_profiles
+            WHERE phone = p_phone AND profile_id <> p_profile_id
+        ) THEN 'Nomor telepon sudah digunakan pengguna lain.'
+        WHEN EXISTS (
+            SELECT 1 FROM user_profiles
+            WHERE student_number = p_student_number AND profile_id <> p_profile_id
+        ) THEN 'NIM sudah digunakan pengguna lain.'
+    END;
+$$;
+
 -- Read model: category ids from the user's newest profile, as a JSON array.
 DROP FUNCTION IF EXISTS user_preferred_category_ids(integer);
 CREATE OR REPLACE FUNCTION user_preferred_category_ids(p_user_id integer)
@@ -688,6 +710,7 @@ CREATE OR REPLACE FUNCTION offer_rows(
     status varchar,
     state text,
     buyer_name text,
+    buyer_avatar text,
     seller_name text,
     created_at timestamp
 )
@@ -696,11 +719,15 @@ AS $$
     SELECT i.offer_id, i.product_id, i.product_title, i.thumbnail,
            i.asking_price, i.offer_price, i.stage, i.status,
            CASE WHEN p_role = 'seller' THEN i.seller_state ELSE i.buyer_state END,
-           i.buyer_name, i.seller_name, i.created_at
+           i.buyer_name, i.buyer_avatar, i.seller_name, i.created_at
     FROM v_offer_inbox i
     JOIN offer_matching_ids(p_user_id, p_role, p_search, p_status, p_start, p_end) AS ids(offer_id)
       ON ids.offer_id = i.offer_id
-    ORDER BY (i.status = 'CLOSED'), i.created_at DESC, i.offer_id DESC
+    ORDER BY (i.status = 'CLOSED'),
+             -- The stage that needs this viewer's answer sorts first: the seller
+             -- answers a fresh offer (stage 1), the buyer a counter (stage 2).
+             CASE WHEN p_role = 'seller' THEN i.stage ELSE -i.stage END,
+             i.created_at DESC, i.offer_id DESC
     LIMIT COALESCE(NULLIF(p_limit, 0), 2147483647)
     OFFSET GREATEST(COALESCE(p_offset, 0), 0);
 $$;

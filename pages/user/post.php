@@ -55,9 +55,9 @@ function update_profile(): string
 
     $validation = Validator::make([
         'name' => ['bail', 'required', 'string', new MaxLength(255)],
-        'phone' => ['bail', 'string', new MaxLength(50)],
+        'phone' => ['bail', 'required', 'string', new MaxLength(50)],
         'campus' => ['bail', 'string', new MaxLength(255)],
-        'student_number' => ['bail', 'string', new MaxLength(50)],
+        'student_number' => ['bail', 'required', 'string', new MaxLength(50)],
         'subdistrict' => ['bail', 'string', new MaxLength(255)],
         'district' => ['bail', 'string', new MaxLength(200)],
         'preferences' => 'bail|array',
@@ -88,6 +88,15 @@ function update_profile(): string
     }
 
     $existing = fetch(executeQuery('SELECT profile_id, attachment_id FROM user_profiles WHERE user_id = ? ORDER BY profile_id DESC LIMIT 1', [$userId]));
+
+    $conflict = fetch(executeQuery(
+        'SELECT profile_identity_conflict(?, ?, ?) AS conflict',
+        [$existing ? (int) $existing['profile_id'] : 0, $phone, $studentNumber]
+    ))['conflict'];
+
+    if ($conflict !== null) {
+        throw new InvalidArgumentException($conflict);
+    }
 
     global $pdo;
     $pdo->beginTransaction();

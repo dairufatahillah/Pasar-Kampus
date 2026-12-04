@@ -27,6 +27,9 @@ function user_profile_values(): array
             throw new InvalidArgumentException('Data profil tidak valid.');
         }
         $value = trim($value);
+        if ($value === '' && ($column === 'phone' || $column === 'student_number')) {
+            throw new InvalidArgumentException('Data profil tidak valid.');
+        }
         $profile[$column] = $value;
     }
     return $profile;
@@ -94,6 +97,15 @@ function create(): void
     $profile = user_profile_values();
     $preferenceIds = user_preference_ids();
 
+    $conflict = fetch(executeQuery(
+        'SELECT profile_identity_conflict(0, ?, ?) AS conflict',
+        [$profile['phone'], $profile['student_number']]
+    ))['conflict'];
+
+    if ($conflict !== null) {
+        throw new InvalidArgumentException($conflict);
+    }
+
     global $pdo;
     $pdo->beginTransaction();
     try {
@@ -145,6 +157,17 @@ function update(): void
     $profile = user_profile_values();
     $preferenceIds = user_preference_ids();
 
+    $existingProfile = fetch(executeQuery('SELECT profile_id FROM user_profiles WHERE user_id = ? ORDER BY profile_id DESC LIMIT 1', [$id]));
+
+    $conflict = fetch(executeQuery(
+        'SELECT profile_identity_conflict(?, ?, ?) AS conflict',
+        [$existingProfile ? (int) $existingProfile['profile_id'] : 0, $profile['phone'], $profile['student_number']]
+    ))['conflict'];
+
+    if ($conflict !== null) {
+        throw new InvalidArgumentException($conflict);
+    }
+
     global $pdo;
     $pdo->beginTransaction();
     try {
@@ -152,7 +175,6 @@ function update(): void
             executeQuery('UPDATE users SET password = ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?', [password_hash($result->password, PASSWORD_DEFAULT), $id]);
         }
         executeQuery('UPDATE users SET email = ?, role = ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?', [$result->email, $result->role === 'Admin' ? 'admin' : 'user', $id]);
-        $existingProfile = fetch(executeQuery('SELECT profile_id FROM user_profiles WHERE user_id = ? ORDER BY profile_id DESC LIMIT 1', [$id]));
         if ($existingProfile) {
             $profileId = (int) $existingProfile['profile_id'];
             executeQuery(

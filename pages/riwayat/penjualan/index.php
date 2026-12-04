@@ -65,6 +65,10 @@ $totalRow = fetch(executeQuery('SELECT COUNT(*) AS total FROM v_purchase_history
 $total = (int) ($totalRow['total'] ?? 0);
 $totalPages = max(1, (int) ceil($total / $perPage));
 
+// First paint: the filter panel stays collapsed unless the URL carries a query.
+// The router's own `url` parameter is always present, so it is not counted.
+$sidebarHidden = array_diff_key($_GET, ['url' => true]) === [];
+
 $queryBase = [];
 if ($q !== '') {
     $queryBase['q'] = $q;
@@ -89,7 +93,16 @@ if ($page > $totalPages) {
 
 $items = fetchAll(executeQuery(
     'SELECT * FROM v_purchase_history WHERE ' . $where
-    . ' ORDER BY created_at DESC, purchase_id DESC LIMIT CAST(? AS integer) OFFSET CAST(? AS integer)',
+    // Live transactions first, in the order the seller acts on them: the item is
+    // waiting to be picked up, then the meeting is still to be agreed. Finished
+    // and cancelled rows sink to the bottom.
+    . " ORDER BY CASE status
+            WHEN 'pickup' THEN 0
+            WHEN 'appointment' THEN 1
+            WHEN 'done' THEN 2
+            ELSE 3
+        END, created_at DESC, purchase_id DESC"
+    . ' LIMIT CAST(? AS integer) OFFSET CAST(? AS integer)',
     array_merge($params, [$perPage, ($page - 1) * $perPage])
 ));
 
@@ -128,6 +141,20 @@ $badgeMap = [
     'done' => ['class' => 'bg-success-subtle text-success-emphasis', 'icon' => 'circle-check-big', 'label' => 'Selesai'],
     'cancelled' => ['class' => 'bg-secondary-subtle text-secondary-emphasis', 'icon' => 'x-circle', 'label' => 'Dibatalkan'],
 ];
+
+// The two live states borrow the offer-inbox treatment: a tinted card that
+// pulls the eye before the transaction is finished.
+$cardMap = [
+    'appointment' => 'card rounded-3 border-warning bg-warning bg-opacity-10',
+    'pickup' => 'card rounded-3 border-info bg-info bg-opacity-10',
+];
+
+// Same states also carry the "needs action" cue from the offer inbox: a coloured
+// Detail button plus the warning line. Finished states keep the neutral button.
+$actionMap = [
+    'appointment' => ['button' => 'btn-warning', 'text' => 'text-warning-emphasis'],
+    'pickup' => ['button' => 'btn-info', 'text' => 'text-info-emphasis'],
+];
 ?>
 
 <?php Component::flush() ?>
@@ -146,7 +173,7 @@ $badgeMap = [
         'subtitle' => 'Semua transaksi penjualan barangmu, lengkap dengan statusnya.',
     ]) ?>
 
-    <div class="pk-catalog-layout" id="catalogLayout">
+    <div class="pk-catalog-layout<?= $sidebarHidden ? ' is-sidebar-hidden' : '' ?>" id="catalogLayout">
         <aside class="pk-catalog-sidebar">
             <div class="offcanvas-lg offcanvas-start" tabindex="-1" id="catalogSidebar" aria-labelledby="riwayatSidebarLabel">
                 <div class="offcanvas-header">
@@ -240,12 +267,22 @@ $badgeMap = [
                         $itemStatus = (string) $item['status'];
                         $badge = $badgeMap[$itemStatus];
                         $cancelled = $itemStatus === 'cancelled';
+                        $buyerAvatar = trim((string) ($item['buyer_avatar'] ?? ''));
+                        $buyerAvatar = $buyerAvatar !== '' ? $buyerAvatar : asset('img/profile-placeholder.webp');
                         ?>
-                        <article class="card rounded-3">
+                        <article class="<?= esc($cardMap[$itemStatus] ?? 'card rounded-3') ?>">
                             <div class="card-body d-flex flex-wrap flex-sm-nowrap align-items-center gap-3 p-3">
-                                <img src="<?= esc((string) $item['thumbnail']) ?>" alt="<?= esc((string) $item['product_title']) ?>"
-                                    width="64" height="64" loading="lazy"
-                                    class="rounded-2 object-fit-cover flex-shrink-0 <?= $cancelled ? 'opacity-75' : 'bg-body-tertiary' ?>">
+                                <div class="pk-thumb-pair">
+                                    <span class="pk-thumb-pair__avatar border-secondary">
+                                        <img src="<?= esc($buyerAvatar) ?>" alt="" width="56" height="56" loading="lazy">
+                                    </span>
+                                    <i data-lucide="arrow-big-right-dash" class="pk-thumb-pair__arrow" aria-hidden="true"></i>
+                                    <span class="pk-thumb-pair__product border-secondary">
+                                        <img src="<?= esc((string) $item['thumbnail']) ?>" alt="<?= esc((string) $item['product_title']) ?>"
+                                            width="56" height="56" loading="lazy"
+                                            class="<?= $cancelled ? 'opacity-75' : '' ?>">
+                                    </span>
+                                </div>
                                 <div class="flex-grow-1 min-w-0">
                                     <h2 class="h6 fw-bold mb-1 <?= $cancelled ? 'text-body-secondary' : 'text-body-emphasis' ?>"><?= esc((string) $item['product_title']) ?></h2>
                                     <div class="d-flex flex-wrap align-items-center gap-2">
@@ -255,8 +292,13 @@ $badgeMap = [
                                         </span>
                                     </div>
                                 </div>
-                                <div class="flex-shrink-0 ms-auto">
-                                    <a class="btn btn-sm btn-outline-primary" href="<?= esc(route('/riwayat/detail?id=' . (int) $item['purchase_id'])) ?>" aria-label="Lihat detail transaksi <?= esc((string) $item['product_title']) ?>">Detail</a>
+                                <div class="d-flex align-items-center gap-3 flex-shrink-0 ms-auto">
+                                    <?php if (isset($actionMap[$itemStatus])): ?>
+                                        <span class="small fw-semibold <?= esc($actionMap[$itemStatus]['text']) ?> d-inline-flex align-items-center gap-1">
+                                            <i data-lucide="triangle-alert" class="pk-icon" aria-hidden="true"></i>Perlu Tindakan
+                                        </span>
+                                    <?php endif; ?>
+                                    <a class="btn btn-sm <?= esc($actionMap[$itemStatus]['button'] ?? 'btn-outline-primary') ?>" href="<?= esc(route('/riwayat/detail?id=' . (int) $item['purchase_id'])) ?>" aria-label="Lihat detail transaksi <?= esc((string) $item['product_title']) ?>">Detail</a>
                                 </div>
                             </div>
                         </article>

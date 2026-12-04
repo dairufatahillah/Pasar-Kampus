@@ -169,7 +169,6 @@ $conditionByLabel = ['Bekas' => 1, 'Cukup' => 2, 'Baik' => 3, 'Sangat Bagus' => 
                                 <td><span class="pk-cond pk-cond--<?= $conditionLevel ?>"><?= esc($product['condition_label']) ?></span></td>
                             </tr>
                             <tr><th scope="row">Lokasi</th><td><?= esc($product['location']) ?></td></tr>
-                            <tr><th scope="row">Metode</th><td><?= esc($product['method']) ?></td></tr>
                             <tr><th scope="row">Tanggal Dibuat</th><td><?= esc(format_tanggal((string) $product['created_at'])) ?></td></tr>
                         </tbody>
                     </table>

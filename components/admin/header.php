@@ -15,6 +15,7 @@ $navigation_links = [
     'dashboard' => ['Dashboard', '/admin/', 'layout-dashboard'],
     'users' => ['Users', '/admin/users', 'users-round'],
     'kategori' => ['Kategori', '/admin/kategori', 'tags'],
+    'kampus' => ['Kampus', '/admin/kampus', 'graduation-cap'],
     'tags' => ['Tags', '/admin/tag', 'hash'],
     'barang' => ['Barang', '/admin/barang', 'package'],
     'pengajuan' => ['Pengajuan', '/admin/pengajuan', 'clipboard-list'],

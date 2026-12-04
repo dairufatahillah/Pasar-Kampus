@@ -1,0 +1,93 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+$root = __DIR__;
+$autoload = $root . '/vendor/autoload.php';
+
+if (is_file($autoload)) {
+    require_once $autoload;
+}
+
+if (class_exists('Dotenv\\Dotenv')) {
+    Dotenv\Dotenv::createImmutable($root)->safeLoad();
+}
+
+function env_value(string $key, string $fallback): string
+{
+    $value = $_ENV[$key] ?? getenv($key);
+
+    return is_string($value) && $value !== '' ? $value : $fallback;
+}
+
+$driver = env_value('DB_DRIVER', 'pgsql');
+$host = env_value('DB_HOST', '127.0.0.1');
+$port = env_value('DB_PORT', '5432');
+$name = env_value('DB_NAME', env_value('DB_DATABASE', 'pasar_kampus'));
+$user = env_value('DB_USER', env_value('DB_USERNAME', 'postgres'));
+$password = env_value('DB_PASS', env_value('DB_PASSWORD', 'postgres'));
+
+$files = ['schema.sql', 'views.sql', 'procedure.sql'];
+
+if (in_array('--seed', $argv, true)) {
+    $files[] = 'seed.sql';
+}
+
+$connect = static function (string $connectHost) use ($driver, $port, $name, $user, $password): PDO {
+    return new PDO("$driver:host=$connectHost;port=$port;dbname=$name", $user, $password, [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+    ]);
+};
+
+try {
+    try {
+        $pdo = $connect($host);
+    } catch (PDOException $error) {
+        $message = strtolower($error->getMessage());
+        $unresolvable = str_contains($message, 'translate host name')
+            || str_contains($message, 'getaddrinfo failed');
+
+        // .env names the Docker service (postgres15); from the host the same
+        // server is reachable through its published port.
+        if (!$unresolvable || $host === '127.0.0.1' || $host === 'localhost') {
+            throw $error;
+        }
+
+        $pdo = $connect('127.0.0.1');
+        $host = '127.0.0.1';
+        fwrite(STDOUT, "Host tidak dapat diresolusi, memakai 127.0.0.1.\n");
+    }
+} catch (PDOException $error) {
+    fwrite(STDERR, "Koneksi database gagal: {$error->getMessage()}\n");
+    exit(1);
+}
+
+fwrite(STDOUT, "Migrasi {$name} di {$host}:{$port}\n");
+
+try {
+    $pdo->beginTransaction();
+
+    foreach ($files as $file) {
+        $path = $root . '/database/' . $file;
+        $sql = file_get_contents($path);
+
+        if ($sql === false) {
+            throw new RuntimeException("Tidak dapat membaca {$path}");
+        }
+
+        $pdo->exec($sql);
+        fwrite(STDOUT, "  {$file} OK\n");
+    }
+
+    $pdo->commit();
+} catch (Throwable $error) {
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+
+    fwrite(STDERR, "Migrasi gagal: {$error->getMessage()}\n");
+    exit(1);
+}
+
+fwrite(STDOUT, "Selesai.\n");

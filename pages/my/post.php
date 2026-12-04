@@ -116,6 +116,15 @@ function save_profile(): string
         throw new InvalidArgumentException('Lokasi tidak valid.');
     }
 
+    $conflict = fetch(executeQuery(
+        'SELECT profile_identity_conflict(0, ?, ?) AS conflict',
+        [(string) ($result['phone'] ?? ''), (string) ($result['student_number'] ?? '')]
+    ))['conflict'];
+
+    if ($conflict !== null) {
+        throw new InvalidArgumentException($conflict);
+    }
+
     global $pdo;
     $pdo->beginTransaction();
     try {

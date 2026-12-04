@@ -46,6 +46,10 @@ $totalRow = executeQuery(
 $total = is_array($totalRow) ? (int) $totalRow['total'] : 0;
 $totalPages = max(1, (int) ceil($total / $perPage));
 
+// First paint: the filter panel stays collapsed unless the URL carries a query.
+// The router's own `url` parameter is always present, so it is not counted.
+$sidebarHidden = array_diff_key($_GET, ['url' => true]) === [];
+
 $queryBase = [];
 if ($q !== '') {
     $queryBase['q'] = $q;
@@ -130,7 +134,7 @@ $badge = [
         'subtitle' => 'Semua tawaran pembeli untuk barang yang kamu jual, lengkap dengan statusnya.',
     ]) ?>
 
-    <div class="pk-catalog-layout" id="catalogLayout">
+    <div class="pk-catalog-layout<?= $sidebarHidden ? ' is-sidebar-hidden' : '' ?>" id="catalogLayout">
         <aside class="pk-catalog-sidebar">
             <div class="offcanvas-lg offcanvas-start" tabindex="-1" id="catalogSidebar" aria-labelledby="tawaranSidebarLabel">
                 <div class="offcanvas-header">
@@ -220,7 +224,11 @@ $badge = [
             <?php if ($items !== []): ?>
                 <div class="d-grid gap-3" id="tawaranCardList">
                     <?php foreach ($items as $item): ?>
-                        <?php $state = (string) $item['state']; ?>
+                        <?php
+                        $state = (string) $item['state'];
+                        $buyerAvatar = trim((string) ($item['buyer_avatar'] ?? ''));
+                        $buyerAvatar = $buyerAvatar !== '' ? $buyerAvatar : asset('img/profile-placeholder.webp');
+                        ?>
                         <article class="<?= esc($cardClass[$state]) ?>" data-offer-card
                             data-offer-id="<?= (int) $item['offer_id'] ?>"
                             data-product="<?= esc((string) $item['product_title']) ?>"
@@ -228,9 +236,17 @@ $badge = [
                             data-offer="<?= (int) $item['offer_price'] ?>"
                             data-buyer="<?= esc((string) $item['buyer_name']) ?>">
                             <div class="card-body d-flex flex-wrap flex-sm-nowrap align-items-center gap-3 p-3">
-                                <img src="<?= esc((string) $item['thumbnail']) ?>"
-                                    alt="<?= esc((string) $item['product_title']) ?>" width="64" height="64" loading="lazy"
-                                    class="rounded-2 object-fit-cover flex-shrink-0 <?= $state === 'ditutup' ? 'opacity-75' : 'bg-body-tertiary' ?>">
+                                <div class="pk-thumb-pair">
+                                    <span class="pk-thumb-pair__avatar border-secondary">
+                                        <img src="<?= esc($buyerAvatar) ?>" alt="" width="56" height="56" loading="lazy">
+                                    </span>
+                                    <i data-lucide="arrow-big-right-dash" class="pk-thumb-pair__arrow" aria-hidden="true"></i>
+                                    <span class="pk-thumb-pair__product border-secondary">
+                                        <img src="<?= esc((string) $item['thumbnail']) ?>"
+                                            alt="<?= esc((string) $item['product_title']) ?>" width="56" height="56" loading="lazy"
+                                            class="<?= $state === 'ditutup' ? 'opacity-75' : '' ?>">
+                                    </span>
+                                </div>
                                 <div class="flex-grow-1 min-w-0">
                                     <h2 class="h6 fw-bold mb-1 <?= $state === 'ditutup' ? 'text-body-secondary' : 'text-body-emphasis' ?>"><?= esc((string) $item['product_title']) ?></h2>
                                     <div class="d-flex flex-wrap align-items-center gap-2">
