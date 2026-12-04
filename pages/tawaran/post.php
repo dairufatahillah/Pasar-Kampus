@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Azolee\Validator\Validator;
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
-    redirect('/tawaran/pembelian', 303);
+    redirect('/tawaran', 303);
 }
 
 $session = session_include('/login');
@@ -46,12 +46,10 @@ function handle(): void
 
     $action = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
     $fallbacks = [
-        'nego' => '/tawaran/pembelian',
-        'terima' => '/tawaran/penjualan',
-        'banding' => '/tawaran/penjualan',
-        'beli' => '/tawaran/pembelian',
+        'nego' => '/tawaran',
+        'beli' => '/tawaran',
     ];
-    $fallback = $fallbacks[$action] ?? '/tawaran/pembelian';
+    $fallback = $fallbacks[$action] ?? '/tawaran';
 
     try {
         switch ($action) {
@@ -59,16 +57,6 @@ function handle(): void
                 $productId = post_id('product_id', 'Barang');
                 executeQuery('SELECT place_offer(?, ?, ?)', [$productId, $userId, post_id('price', 'Harga tawaran')]);
                 flash('success', 'Tawaran berhasil dikirim.');
-                break;
-
-            case 'banding':
-                executeQuery('SELECT counter_offer(?, ?, ?)', [post_id('offer_id', 'Tawaran'), $userId, post_id('price', 'Harga banding')]);
-                flash('success', 'Banding berhasil dikirim.');
-                break;
-
-            case 'terima':
-                executeQuery('SELECT accept_offer(?, ?)', [post_id('offer_id', 'Tawaran'), $userId]);
-                flash('success', 'Tawaran diterima. Pembelian sudah dibuat.');
                 break;
 
             case 'beli':

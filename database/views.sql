@@ -296,7 +296,7 @@ LEFT JOIN LATERAL (
 
 -- Purchase history: one row per purchase with its own derived status, both
 -- parties, product card fields, meeting point and invoice (when one exists).
--- Serves /riwayat/pembelian, /riwayat/penjualan, /riwayat/detail and /invoice.
+-- Serves /pesanan, /barang/pesanan, /pesanan/detail and /invoice.
 -- The status is per purchase, not per product: a cancelled purchase shows
 -- 'cancelled' even though the product is listed again as Belum Terjual.
 CREATE OR REPLACE VIEW v_purchase_history AS

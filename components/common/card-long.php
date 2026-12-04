@@ -43,7 +43,7 @@ $editHref = $editUrl !== '' ? $editUrl : route('/barang/edit') . '?id=' . urlenc
 				</div>
 				<div class="col-12 col-sm-6 d-flex align-items-end justify-content-end column-gap-2 mt-3 mt-sm-0">
 					<?php if ((int) $purchase_id > 0): ?>
-						<a class="btn btn-sm btn-outline-primary d-inline-flex align-items-center" href="<?= esc(route('/riwayat/detail?id=' . (int) $purchase_id)) ?>" title="Lihat pesanan" aria-label="Lihat pesanan">
+						<a class="btn btn-sm btn-outline-primary d-inline-flex align-items-center" href="<?= esc(route('/pesanan/detail?id=' . (int) $purchase_id)) ?>" title="Lihat pesanan" aria-label="Lihat pesanan">
 							<i data-lucide="tag" class="pk-icon" aria-hidden="true"></i>
 						</a>
 					<?php endif; ?>

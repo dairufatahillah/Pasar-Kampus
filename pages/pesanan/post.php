@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Azolee\Validator\Validator;
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
-    redirect('/riwayat/pembelian', 303);
+    redirect('/pesanan', 303);
 }
 
 $session = session_include('/login');
@@ -204,7 +204,7 @@ function handle(): void
 {
     $action = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
     $purchaseId = (int) ($_POST['purchase_id'] ?? 0);
-    $fallback = $purchaseId > 0 ? '/riwayat/detail?id=' . $purchaseId : '/riwayat/pembelian';
+    $fallback = $purchaseId > 0 ? '/pesanan/detail?id=' . $purchaseId : '/pesanan';
 
     try {
         switch ($action) {

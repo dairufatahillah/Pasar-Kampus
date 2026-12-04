@@ -123,7 +123,7 @@ $accountItems = $isAdmin
     : [
         ['label' => 'Barang Saya', 'href' => route('/barang'), 'icon' => 'package', 'active' => $isActive('/barang'),
             'dot' => $sellerHasActivity, 'dot_label' => 'Ada tawaran atau pesanan baru'],
-        ['label' => 'Tawaran Saya', 'href' => route('/tawaran/pembelian'), 'icon' => 'handshake', 'active' => $isActive('/tawaran/pembelian'),
+        ['label' => 'Tawaran Saya', 'href' => route('/tawaran'), 'icon' => 'handshake', 'active' => $isActive('/tawaran'),
             'dot' => $notifications['counter_offer'], 'dot_label' => 'Ada tawaran balik dari penjual'],
         ['label' => 'Profil', 'href' => route('/user'), 'icon' => 'user-round', 'active' => $isActive('/user')],
     ];
@@ -194,7 +194,7 @@ $accountItems = $isAdmin
 
             <div class="pk-account d-flex align-items-center gap-2 gap-sm-3 flex-shrink-0">
                 <?php if ($showCart): ?>
-                    <a class="pk-cart-btn<?= $isActive('/riwayat') ? ' active' : '' ?>" href="<?= esc(route('/riwayat/pembelian')) ?>" aria-label="Riwayat pembelian<?= $notifications['buyer_order'] ? ', ada pesanan aktif' : '' ?>"<?= $isActive('/riwayat') ? ' aria-current="page"' : '' ?>>
+                    <a class="pk-cart-btn<?= $isActive('/pesanan') ? ' active' : '' ?>" href="<?= esc(route('/pesanan')) ?>" aria-label="Riwayat pembelian<?= $notifications['buyer_order'] ? ', ada pesanan aktif' : '' ?>"<?= $isActive('/pesanan') ? ' aria-current="page"' : '' ?>>
                         <i data-lucide="shopping-cart" class="pk-icon" aria-hidden="true"></i>
                         <?php if ($notifications['buyer_order']): ?>
                             <span class="pk-dot" aria-hidden="true"></span>

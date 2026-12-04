@@ -6,7 +6,7 @@ $purchaseId = (int) ($_GET['id'] ?? 0);
 
 if ($purchaseId < 1) {
     flash('warning', 'Transaksi tidak ditemukan.');
-    redirect('/riwayat/pembelian', 302);
+    redirect('/pesanan', 302);
 }
 
 $purchase = fetch(executeQuery(
@@ -16,7 +16,7 @@ $purchase = fetch(executeQuery(
 
 if (!is_array($purchase)) {
     flash('warning', 'Transaksi tidak ditemukan.');
-    redirect('/riwayat/pembelian', 302);
+    redirect('/pesanan', 302);
 }
 
 $isSeller = (int) $purchase['seller_id'] === $userId;
@@ -35,7 +35,7 @@ $canInvoice = $isSeller && $status === 'pickup';
 $transactionCode = 'PK-' . str_pad((string) $purchaseId, 6, '0', STR_PAD_LEFT);
 $productUrl = route('/barang/detail?id=' . (int) $purchase['product_id']);
 $invoiceUrl = route('/invoice?id=' . (int) $purchase['invoice_id']);
-$selfUrl = route('/riwayat/detail?id=' . $purchaseId);
+$selfUrl = route('/pesanan/detail?id=' . $purchaseId);
 
 // Map default view: the seller's area, with the town fixed to Malang.
 $malangKecamatan = ['blimbing', 'kedungkandang', 'klojen', 'lowokwaru', 'sukun'];
@@ -65,7 +65,7 @@ if ($sellerAreaQuery !== '') {
     $sellerAreaQuery .= ', Malang, Jawa Timur, Indonesia';
 }
 
-$datetime = static fn (string $value): string => format_tanggal($value) . ', ' . date('H:i', strtotime($value));
+$datetime = static fn (string $value): string => format_tanggal($value) . ' - ' . date('H:i', strtotime($value));
 
 $statusMeta = [
     'appointment' => ['label' => 'Appointment', 'icon' => 'calendar-clock', 'badge' => 'bg-warning-subtle text-warning-emphasis'],
@@ -124,7 +124,7 @@ $waText = rawurlencode('Halo ' . $party['name'] . ', saya terkait transaksi ' . 
                                     <td><?= esc(format_rupiah((int) $purchase['amount'])) ?></td>
                                 </tr>
                                 <tr>
-                                    <th scope="row">Dibuat</th>
+                                    <th scope="row">Waktu Dibuat</th>
                                     <td><?= esc($datetime((string) $purchase['created_at'])) ?></td>
                                 </tr>
                                 <tr>
@@ -193,7 +193,7 @@ $waText = rawurlencode('Halo ' . $party['name'] . ', saya terkait transaksi ' . 
                         data-lng="<?= $meetingSet ? esc((string) $purchase['meeting_lng']) : '' ?>"
                         data-default-lat="-7.9666" data-default-lng="112.6326"
                         data-area-query="<?= esc($sellerAreaQuery) ?>"
-                        data-geocode="<?= esc(route('/riwayat/geocode')) ?>">
+                        data-geocode="<?= esc(route('/pesanan/geocode')) ?>">
                         <?php if ($meetingSet): ?>
                             <div class="pk-map" id="meetMap" role="img" aria-label="Peta lokasi titik temu"></div>
                             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3">
@@ -205,7 +205,7 @@ $waText = rawurlencode('Halo ' . $party['name'] . ', saya terkait transaksi ' . 
                                 <?php endif; ?>
                             </div>
                         <?php elseif ($canSetMeeting): ?>
-                            <form id="meetingForm" method="post" action="<?= esc(route('/riwayat/post')) ?>" novalidate>
+                            <form id="meetingForm" method="post" action="<?= esc(route('/pesanan/post')) ?>" novalidate>
                                 <input type="hidden" name="action" value="meeting">
                                 <input type="hidden" name="purchase_id" value="<?= $purchaseId ?>">
                                 <input type="hidden" name="redirect" value="<?= esc($selfUrl) ?>">
@@ -214,16 +214,19 @@ $waText = rawurlencode('Halo ' . $party['name'] . ', saya terkait transaksi ' . 
                                 <p class="small text-body-secondary mb-2">Klik pada peta untuk menandai lokasi pertemuan, cari alamat, atau gunakan lokasi saat ini.</p>
                                 <div class="d-flex gap-2 mb-3">
                                     <input class="form-control" type="search" id="mapSearch" placeholder="Cari alamat atau tempat..." aria-label="Cari alamat titik temu">
-                                    <button type="button" class="btn btn-outline-primary flex-shrink-0" id="mapSearchBtn" aria-label="Cari alamat" title="Cari alamat"><i data-lucide="search" class="pk-icon" aria-hidden="true"></i></button>
-                                    <button type="button" class="btn btn-outline-primary flex-shrink-0" id="mapLocateBtn" aria-label="Gunakan lokasi saya" title="Gunakan lokasi saya"><i data-lucide="locate-fixed" class="pk-icon" aria-hidden="true"></i></button>
-                                </div>
-                                <div class="pk-map" id="meetMap" role="img" aria-label="Peta lokasi titik temu"></div>
-                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3">
-                                    <p class="small text-body-secondary mb-0" id="mapHint" aria-live="polite"></p>
-                                    <button type="submit" class="btn btn-primary d-inline-flex align-items-center gap-2" id="meetingSubmit" disabled>
-                                        <i data-lucide="map-pin" class="pk-icon" aria-hidden="true"></i><span>Simpan</span>
+                                    <button type="button" class="btn btn-secondary flex-shrink-0" id="mapSearchBtn" aria-label="Cari alamat" title="Cari alamat">
+                                        <i data-lucide="search" class="pk-icon" aria-hidden="true"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-primary flex-shrink-0" id="mapLocateBtn" aria-label="Gunakan lokasi saya" title="Gunakan lokasi saya">
+                                        <i data-lucide="locate-fixed" class="pk-icon" aria-hidden="true"></i>
                                     </button>
                                 </div>
+                                <div class="pk-map" id="meetMap" role="img" aria-label="Peta lokasi titik temu"></div>
+                                <p class="small text-body-secondary my-3" id="mapHint" aria-live="polite"></p>
+                                <button type="submit" class="btn btn-primary d-inline-flex align-items-center float-end gap-2" id="meetingSubmit" disabled>
+                                    <i data-lucide="map-pin" class="pk-icon" aria-hidden="true"></i>
+                                    <span>Simpan</span>
+                                </button>
                             </form>
                         <?php else: ?>
                             <div class="pk-meet-pending">
@@ -312,7 +315,7 @@ $waText = rawurlencode('Halo ' . $party['name'] . ', saya terkait transaksi ' . 
                     <h2 class="modal-title h5 fw-bold text-primary" id="cancelModalTitle">Alasan Pembatalan</h2>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                 </div>
-                <form id="cancelForm" method="post" action="<?= esc(route('/riwayat/post')) ?>" novalidate>
+                <form id="cancelForm" method="post" action="<?= esc(route('/pesanan/post')) ?>" novalidate>
                     <input type="hidden" name="action" value="cancel">
                     <input type="hidden" name="purchase_id" value="<?= $purchaseId ?>">
                     <input type="hidden" name="redirect" value="<?= esc($selfUrl) ?>">
@@ -340,7 +343,7 @@ $waText = rawurlencode('Halo ' . $party['name'] . ', saya terkait transaksi ' . 
                     <h2 class="modal-title h5 fw-bold text-primary" id="invoiceModalTitle">Buat Invoice</h2>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                 </div>
-                <form id="invoiceForm" method="post" action="<?= esc(route('/riwayat/post')) ?>" enctype="multipart/form-data" novalidate
+                <form id="invoiceForm" method="post" action="<?= esc(route('/pesanan/post')) ?>" enctype="multipart/form-data" novalidate
                     data-amount="<?= (int) $purchase['amount'] ?>"
                     data-amount-label="<?= esc(format_rupiah((int) $purchase['amount'])) ?>"
                     data-code="<?= esc($transactionCode) ?>">

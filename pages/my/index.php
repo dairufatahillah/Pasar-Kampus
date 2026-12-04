@@ -22,7 +22,7 @@ $categories = fetchAll(executeQuery(
 
 $onbData = [
     'campuses' => $campuses,
-    'geocode' => route('/riwayat/geocode'),
+    'geocode' => route('/pesanan/geocode'),
     'wilayah' => asset('js/lib/wilayah.esm.js'),
 ];
 ?>

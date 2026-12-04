@@ -769,7 +769,7 @@ img {
 }
 
 /* 12. Offer surfaces — inbox cards, compare table, modal summary, readouts.
-   Shared by /tawaran/penjualan, /tawaran/pembelian, and /barang/detail. */
+   Shared by /barang/tawaran, /tawaran, and /barang/detail. */
 .pk-icon--xs { width: .75rem; height: .75rem; }
 .pk-icon--sm { width: 1rem; height: 1rem; }
 .min-w-0 { min-width: 0; }

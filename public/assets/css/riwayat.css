@@ -1,4 +1,4 @@
-/* Order detail + invoice surfaces shared by /riwayat/detail and /invoice. */
+/* Order detail + invoice surfaces shared by /pesanan/detail and /invoice. */
 .pk-order-table th { width: 38%; color: var(--pk-muted); font-weight: 600; white-space: nowrap; }
 .pk-order-table td { font-weight: 600; color: var(--pk-text); }
 

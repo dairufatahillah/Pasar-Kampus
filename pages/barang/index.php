@@ -192,14 +192,14 @@ $orderButtonClass = $activeOrderCount > 0 ? 'btn-primary' : 'btn-outline-primary
                     <?php endif; ?>
                 </div>
                 <div class="d-flex flex-wrap gap-2">
-                    <a class="btn <?= esc($offerButtonClass) ?> position-relative d-inline-flex align-items-center gap-2 px-3" href="<?= esc(route('/tawaran/penjualan')) ?>">
+                    <a class="btn <?= esc($offerButtonClass) ?> position-relative d-inline-flex align-items-center gap-2 px-3" href="<?= esc(route('/barang/tawaran')) ?>">
                         <?php if ($activeOfferCount > 0): ?>
                             <span class="pk-count-dot badge rounded-pill text-bg-danger position-absolute top-0 start-100 translate-middle"><span class="pk-count-dot__value"><?= (int) $activeOfferCount ?></span><span class="visually-hidden"> tawaran aktif</span></span>
                         <?php endif; ?>
                         <i data-lucide="inbox" class="pk-icon" aria-hidden="true"></i>
                         <span>Lihat Tawaran</span>
                     </a>
-                    <a class="btn <?= esc($orderButtonClass) ?> position-relative d-inline-flex align-items-center gap-2 px-3" href="<?= esc(route('/riwayat/penjualan')) ?>">
+                    <a class="btn <?= esc($orderButtonClass) ?> position-relative d-inline-flex align-items-center gap-2 px-3" href="<?= esc(route('/barang/pesanan')) ?>">
                         <?php if ($activeOrderCount > 0): ?>
                             <span class="pk-count-dot badge rounded-pill text-bg-danger position-absolute top-0 start-100 translate-middle"><span class="pk-count-dot__value"><?= (int) $activeOrderCount ?></span><span class="visually-hidden"> pesanan aktif</span></span>
                         <?php endif; ?>

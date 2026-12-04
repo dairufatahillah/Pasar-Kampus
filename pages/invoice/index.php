@@ -6,7 +6,7 @@ $invoiceId = (int) ($_GET['id'] ?? 0);
 
 if ($invoiceId < 1) {
     flash('warning', 'Invoice tidak ditemukan.');
-    redirect('/riwayat/pembelian', 302);
+    redirect('/pesanan', 302);
 }
 
 $invoice = fetch(executeQuery(
@@ -16,7 +16,7 @@ $invoice = fetch(executeQuery(
 
 if (!is_array($invoice)) {
     flash('warning', 'Invoice tidak ditemukan.');
-    redirect('/riwayat/pembelian', 302);
+    redirect('/pesanan', 302);
 }
 
 if ((int) $invoice['seller_id'] !== $userId && (int) $invoice['buyer_id'] !== $userId) {
@@ -25,9 +25,9 @@ if ((int) $invoice['seller_id'] !== $userId && (int) $invoice['buyer_id'] !== $u
 
 $invoiceCode = 'INV-' . str_pad((string) $invoiceId, 6, '0', STR_PAD_LEFT);
 $transactionCode = 'PK-' . str_pad((string) $invoice['purchase_id'], 6, '0', STR_PAD_LEFT);
-$detailUrl = route('/riwayat/detail?id=' . (int) $invoice['purchase_id']);
+$detailUrl = route('/pesanan/detail?id=' . (int) $invoice['purchase_id']);
 $productUrl = route('/barang/detail?id=' . (int) $invoice['product_id']);
-$invoicedAt = format_tanggal((string) $invoice['invoiced_at']) . ', ' . date('H:i', strtotime((string) $invoice['invoiced_at']));
+$invoicedAt = format_tanggal((string) $invoice['invoiced_at']) . ' | ' . date('H:i', strtotime((string) $invoice['invoiced_at']));
 ?>
 
 <?php Component::flush() ?>
@@ -82,15 +82,15 @@ $invoicedAt = format_tanggal((string) $invoice['invoiced_at']) . ', ' . date('H:
                                 </tr>
                                 <tr>
                                     <th scope="row">Total</th>
-                                    <td class="text-end"><?= esc(format_rupiah((int) $invoice['amount'])) ?></td>
+                                    <td class="text-end text-warning"><?= esc(format_rupiah((int) $invoice['amount'])) ?></td>
                                 </tr>
                                 <tr>
                                     <th scope="row">Bayar</th>
-                                    <td class="text-end"><?= esc(format_rupiah((int) $invoice['pay'])) ?></td>
+                                    <td class="text-end text-success"><?= esc(format_rupiah((int) $invoice['pay'])) ?></td>
                                 </tr>
                                 <tr>
                                     <th scope="row">Kembalian</th>
-                                    <td class="text-end"><?= esc(format_rupiah((int) $invoice['change_amount'])) ?></td>
+                                    <td class="text-end text-secondary"><?= esc(format_rupiah((int) $invoice['change_amount'])) ?></td>
                                 </tr>
                             </tbody>
                         </table>

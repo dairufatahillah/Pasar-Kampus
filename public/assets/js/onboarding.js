@@ -276,7 +276,7 @@
 		}
 	});
 
-	/* Leaflet map. Same shape as the meeting-point map on /riwayat/detail:
+	/* Leaflet map. Same shape as the meeting-point map on /pesanan/detail:
 	   the area polygon comes from Nominatim (polygon_geojson), drawn amber,
 	   and the view is fitted to it. */
 	var AREA_STYLE = { color: '#f59e0b', weight: 2, fillColor: '#f59e0b', fillOpacity: 0.15 };
@@ -474,7 +474,7 @@
 	}
 
 	/* A click outside the domisili area asks first, exactly like the meeting
-	   point map on /riwayat/detail. Cancelling drops the point. */
+	   point map on /pesanan/detail. Cancelling drops the point. */
 	async function setPoint(lat, lng) {
 		if (!map || confirming) {
 			return;

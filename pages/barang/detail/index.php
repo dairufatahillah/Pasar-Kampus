@@ -245,7 +245,7 @@ $conditionByLabel = ['Bekas' => 1, 'Cukup' => 2, 'Baik' => 3, 'Sangat Bagus' => 
                                     </a>
                                 </div>
                                 <div class="col-12 col-sm-6 d-grid">
-                                    <a class="btn btn-lg btn-outline-primary d-inline-flex align-items-center justify-content-center gap-2" href="<?= esc(route('/riwayat/detail?id=' . $viewerPurchaseId)) ?>">
+                                    <a class="btn btn-lg btn-outline-primary d-inline-flex align-items-center justify-content-center gap-2" href="<?= esc(route('/pesanan/detail?id=' . $viewerPurchaseId)) ?>">
                                         <i data-lucide="receipt-text" class="pk-icon" aria-hidden="true"></i><span>Detail Pembelian</span>
                                     </a>
                                 </div>
@@ -256,7 +256,7 @@ $conditionByLabel = ['Bekas' => 1, 'Cukup' => 2, 'Baik' => 3, 'Sangat Bagus' => 
                             <i data-lucide="undo-2" class="pk-icon--sm flex-shrink-0" aria-hidden="true"></i>
                             <span>Penjual menawar balik <strong><?= esc(format_rupiah((int) $viewerOffer['offer_price'])) ?></strong>. Segera terima sebelum barang dibeli pengguna lain!</span>
                         </div>
-                        <form class="row g-2 mt-3" method="post" action="<?= esc(route('/tawaran/post')) ?>">
+                        <form class="row g-2 mt-3" method="post" action="<?= esc(route('/barang/tawaran/post')) ?>">
                             <input type="hidden" name="action" value="terima">
                             <input type="hidden" name="offer_id" value="<?= (int) $viewerOffer['offer_id'] ?>">
                             <input type="hidden" name="redirect" value="<?= esc(current_request_path()) ?>">
