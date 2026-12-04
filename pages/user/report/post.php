@@ -39,29 +39,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'submi
     if ($reportId > 0 && isset($_FILES['lampiran'])) {
         $files = $_FILES['lampiran'];
         $uploadTarget = 'reports';
-        $uploadDir = UPLOAD_BASEDIR . '/' . $uploadTarget;
-        if (!is_dir($uploadDir)) {
-            mkdir($uploadDir, 0775, true);
-        }
 
         $names = is_array($files['name']) ? $files['name'] : [$files['name']];
         $tmpNames = is_array($files['tmp_name']) ? $files['tmp_name'] : [$files['tmp_name']];
         $errors = is_array($files['error']) ? $files['error'] : [$files['error']];
 
         foreach ($names as $idx => $origName) {
-            if (($errors[$idx] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK && is_uploaded_file($tmpNames[$idx])) {
-                $ext = pathinfo((string)$origName, PATHINFO_EXTENSION);
-                $cleanName = 'report_' . $reportId . '_' . bin2hex(random_bytes(6)) . ($ext ? '.' . strtolower($ext) : '.jpg');
-                $destination = $uploadDir . '/' . $cleanName;
-                if (move_uploaded_file($tmpNames[$idx], $destination)) {
-                    $storedPath = upload($uploadTarget . '/' . $cleanName);
-                    executeQuery(
-                        "INSERT INTO attachments (report_id, product_id, attachment_type, file_path, file_name, created_at, updated_at)
-                         VALUES (?, ?, 1, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)",
-                        [$reportId, $validProductId, $storedPath, (string)$origName]
-                    );
-                }
+            if (($errors[$idx] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+                continue;
             }
+
+            $ext = pathinfo((string)$origName, PATHINFO_EXTENSION);
+            $cleanName = 'report_' . $reportId . '_' . bin2hex(random_bytes(6)) . ($ext ? '.' . strtolower($ext) : '.jpg');
+
+            if (!Storage::store($uploadTarget, ['error' => $errors[$idx], 'tmp_name' => $tmpNames[$idx]], $cleanName)) {
+                continue;
+            }
+
+            $storedPath = upload($uploadTarget . '/' . $cleanName);
+            executeQuery(
+                "INSERT INTO attachments (report_id, product_id, attachment_type, file_path, file_name, created_at, updated_at)
+                 VALUES (?, ?, 1, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)",
+                [$reportId, $validProductId, $storedPath, (string)$origName]
+            );
         }
     }
 

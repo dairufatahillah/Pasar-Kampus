@@ -1,39 +1,66 @@
 <?php
 
-if (!defined('UPLOAD_BASEDIR')) {
-	define('UPLOAD_BASEDIR', dirname(__DIR__) . '/public/uploads');
-}
-if (!is_dir(UPLOAD_BASEDIR)) {
-	@mkdir(UPLOAD_BASEDIR, 0775, true);
-}
+class Storage
+{
+	/** Absolute root every stored file lives under; resolved on first use. */
+	private static ?string $upload_dir = null;
 
-function storeFile(string $target_dir, array $file, string $new_namefile): bool {
-	if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !isset($file['tmp_name']) || !is_uploaded_file($file['tmp_name']) || $new_namefile === '' || basename($new_namefile) !== $new_namefile) {
-		return false;
+	private static function base(): ?string
+	{
+		if (self::$upload_dir === null) {
+			self::$upload_dir = dirname(__DIR__) . '/public/uploads';
+		}
+		if (!is_dir(self::$upload_dir) && !@mkdir(self::$upload_dir, 0775, true) && !is_dir(self::$upload_dir)) {
+			return null;
+		}
+
+		$base = realpath(self::$upload_dir);
+
+		return $base === false ? null : $base;
 	}
 
-	$base = realpath(UPLOAD_BASEDIR);
-	if ($base === false) {
-		return false;
-	}
-	$target = rtrim($base . '/' . trim($target_dir, '/'), '/');
-    if (!is_dir($target) && !@mkdir($target, 0775, true) && !is_dir($target)) {
-		return false;
-	}
-	$target = realpath($target);
-	if ($target === false || ($target !== $base && !str_starts_with($target, $base . DIRECTORY_SEPARATOR))) {
-		return false;
+	public static function store(string $target_dir, array $file, string $new_namefile): bool
+	{
+		if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !isset($file['tmp_name']) || !is_uploaded_file($file['tmp_name']) || $new_namefile === '' || basename($new_namefile) !== $new_namefile) {
+			return false;
+		}
+
+		$base = self::base();
+		if ($base === null) {
+			return false;
+		}
+
+		$target = rtrim($base . '/' . trim($target_dir, '/'), '/');
+		if (!is_dir($target) && !@mkdir($target, 0775, true) && !is_dir($target)) {
+			return false;
+		}
+		$target = realpath($target);
+		if ($target === false || ($target !== $base && !str_starts_with($target, $base . DIRECTORY_SEPARATOR))) {
+			return false;
+		}
+
+		return @move_uploaded_file($file['tmp_name'], $target . DIRECTORY_SEPARATOR . $new_namefile);
 	}
 
-    return @move_uploaded_file($file['tmp_name'], $target . DIRECTORY_SEPARATOR . $new_namefile);
-}
+	public static function check(string $dir_file): bool
+	{
+		$base = self::base();
+		if ($base === null) {
+			return false;
+		}
 
-function checkFile(string $dir_file): bool {
-	$base = realpath(UPLOAD_BASEDIR);
-	$file = realpath(UPLOAD_BASEDIR . '/' . ltrim($dir_file, '/'));
-	return $base !== false && $file !== false && is_file($file) && str_starts_with($file, $base . DIRECTORY_SEPARATOR);
-}
+		$file = realpath($base . '/' . ltrim($dir_file, '/'));
 
-function deleteFile(string $dir_file): bool {
-	return checkFile($dir_file) && unlink(UPLOAD_BASEDIR . '/' . ltrim($dir_file, '/'));
+		return $file !== false && is_file($file) && str_starts_with($file, $base . DIRECTORY_SEPARATOR);
+	}
+
+	public static function delete(string $dir_file): bool
+	{
+		$base = self::base();
+		if ($base === null || !self::check($dir_file)) {
+			return false;
+		}
+
+		return unlink($base . '/' . ltrim($dir_file, '/'));
+	}
 }
