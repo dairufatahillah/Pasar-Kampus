@@ -82,20 +82,20 @@ function update_profile(): string
 
     // Campus comes from the campuses table, so anything else is a forged or
     // stale value rather than a typo the user can fix.
-    if (!fetch(executeQuery('SELECT 1 FROM campuses WHERE campus_name = ? LIMIT 1', [$campus]))) {
+    if (!DB::fetch(DB::query('SELECT 1 FROM campuses WHERE campus_name = ? LIMIT 1', [$campus]))) {
         throw new InvalidArgumentException('Pilih kampus dari daftar.');
     }
     if ($preferences !== []) {
         $placeholders = implode(',', array_fill(0, count($preferences), '?'));
-        $validCount = (int) fetch(executeQuery("SELECT COUNT(*) AS total FROM categories WHERE categories_id IN ({$placeholders})", $preferences))['total'];
+        $validCount = (int) DB::fetch(DB::query("SELECT COUNT(*) AS total FROM categories WHERE categories_id IN ({$placeholders})", $preferences))['total'];
         if ($validCount !== count($preferences)) {
             throw new InvalidArgumentException('Preferensi kategori tidak valid.');
         }
     }
 
-    $existing = fetch(executeQuery('SELECT profile_id, attachment_id FROM user_profiles WHERE user_id = ? ORDER BY profile_id DESC LIMIT 1', [$userId]));
+    $existing = DB::fetch(DB::query('SELECT profile_id, attachment_id FROM user_profiles WHERE user_id = ? ORDER BY profile_id DESC LIMIT 1', [$userId]));
 
-    $conflict = fetch(executeQuery(
+    $conflict = DB::fetch(DB::query(
         'SELECT profile_identity_conflict(?, ?, ?) AS conflict',
         [$existing ? (int) $existing['profile_id'] : 0, $phone, $studentNumber]
     ))['conflict'];
@@ -104,31 +104,30 @@ function update_profile(): string
         throw new InvalidArgumentException($conflict);
     }
 
-    global $pdo;
-    $pdo->beginTransaction();
+    DB::connection()->beginTransaction();
     try {
         if ($existing) {
-            executeQuery(
+            DB::query(
                 'UPDATE user_profiles SET name = ?, phone = ?, campus = ?, student_number = ?, subdistrict = ?, district = ?, updated_at = CURRENT_TIMESTAMP WHERE profile_id = ?',
                 [$name, $phone, $campus, $studentNumber, $subdistrict, $district, (int) $existing['profile_id']]
             );
             $profileId = (int) $existing['profile_id'];
         } else {
-            $row = fetch(executeQuery(
+            $row = DB::fetch(DB::query(
                 'INSERT INTO user_profiles (user_id, attachment_id, name, phone, campus, student_number, subdistrict, district) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING profile_id',
                 [$userId, null, $name, $phone, $campus, $studentNumber, $subdistrict, $district]
             ));
             $profileId = (int) $row['profile_id'];
         }
 
-        executeQuery('DELETE FROM user_preferences WHERE profile_id = ?', [$profileId]);
+        DB::query('DELETE FROM user_preferences WHERE profile_id = ?', [$profileId]);
         foreach ($preferences as $categoryId) {
-            executeQuery('INSERT INTO user_preferences (profile_id, category_id) VALUES (?, ?)', [$profileId, (int) $categoryId]);
+            DB::query('INSERT INTO user_preferences (profile_id, category_id) VALUES (?, ?)', [$profileId, (int) $categoryId]);
         }
-        $pdo->commit();
+        DB::connection()->commit();
     } catch (Throwable $error) {
-        if ($pdo->inTransaction()) {
-            $pdo->rollBack();
+        if (DB::connection()->inTransaction()) {
+            DB::connection()->rollBack();
         }
         throw $error;
     }
@@ -156,7 +155,7 @@ function update_avatar(): string
 
     $result = $validation->validated();
 
-    $existing = fetch(executeQuery(
+    $existing = DB::fetch(DB::query(
         'SELECT profile_id, attachment_id FROM user_profiles WHERE user_id = ? ORDER BY profile_id DESC LIMIT 1',
         [$userId]
     ));
@@ -168,13 +167,13 @@ function update_avatar(): string
 
     $oldFilePath = '';
     if ($oldAttachmentId > 0) {
-        $oldFilePath = (string) (fetch(executeQuery('SELECT file_path FROM attachments WHERE attachment_id = ?', [$oldAttachmentId]))['file_path'] ?? '');
+        $oldFilePath = (string) (DB::fetch(DB::query('SELECT file_path FROM attachments WHERE attachment_id = ?', [$oldAttachmentId]))['file_path'] ?? '');
     }
 
     if ($remove) {
-        executeQuery('UPDATE user_profiles SET attachment_id = NULL, updated_at = CURRENT_TIMESTAMP WHERE profile_id = ?', [$profileId]);
+        DB::query('UPDATE user_profiles SET attachment_id = NULL, updated_at = CURRENT_TIMESTAMP WHERE profile_id = ?', [$profileId]);
         if ($oldAttachmentId > 0) {
-            executeQuery('DELETE FROM attachments WHERE attachment_id = ?', [$oldAttachmentId]);
+            DB::query('DELETE FROM attachments WHERE attachment_id = ?', [$oldAttachmentId]);
             $oldPath = avatar_upload_path($oldFilePath);
             if ($oldPath !== null && Local::check($oldPath)) {
                 Local::delete($oldPath);
@@ -200,28 +199,27 @@ function update_avatar(): string
     }
     $newPath = 'profile/' . $fileName;
 
-    global $pdo;
-    $pdo->beginTransaction();
+    DB::connection()->beginTransaction();
     try {
-        $attachment = fetch(executeQuery(
+        $attachment = DB::fetch(DB::query(
             'INSERT INTO attachments (product_id, report_id, attachment_type, file_path, file_name, file_type, file_size) VALUES (NULL, NULL, 0, ?, ?, ?, ?) RETURNING attachment_id',
             [upload($newPath), $fileName, $mime, (int) $avatarFile['size']]
         ));
-        executeQuery(
+        DB::query(
             'UPDATE user_profiles SET attachment_id = ?, updated_at = CURRENT_TIMESTAMP WHERE profile_id = ?',
             [(int) $attachment['attachment_id'], $profileId]
         );
-        $pdo->commit();
+        DB::connection()->commit();
     } catch (Throwable $error) {
-        if ($pdo->inTransaction()) {
-            $pdo->rollBack();
+        if (DB::connection()->inTransaction()) {
+            DB::connection()->rollBack();
         }
         Local::delete($newPath);
         throw $error;
     }
 
     if ($oldAttachmentId > 0) {
-        executeQuery('DELETE FROM attachments WHERE attachment_id = ?', [$oldAttachmentId]);
+        DB::query('DELETE FROM attachments WHERE attachment_id = ?', [$oldAttachmentId]);
         $oldPath = avatar_upload_path($oldFilePath);
         if ($oldPath !== null && Local::check($oldPath)) {
             Local::delete($oldPath);
@@ -247,12 +245,12 @@ function update_password(): string
 
     $result = $validation->validated();
 
-    $user = fetch(executeQuery('SELECT password FROM users WHERE user_id = ?', [$userId]));
+    $user = DB::fetch(DB::query('SELECT password FROM users WHERE user_id = ?', [$userId]));
     if (!$user || !password_verify($result['old_password'], $user['password'])) {
         throw new InvalidArgumentException('Kata sandi lama tidak sesuai.');
     }
 
-    executeQuery(
+    DB::query(
         'UPDATE users SET password = ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?',
         [password_hash($result['new_password'], PASSWORD_DEFAULT), $userId]
     );

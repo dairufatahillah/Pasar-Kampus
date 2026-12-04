@@ -3,7 +3,7 @@
 $session = Session::is_auth('/login');
 $userId = (int) ($session['user_id'] ?? 0);
 
-$userProfile = fetch(executeQuery(
+$userProfile = DB::fetch(DB::query(
     "SELECT district, subdistrict FROM user_profiles WHERE user_id = ? ORDER BY profile_id DESC LIMIT 1",
     [$userId]
 ));
@@ -16,7 +16,7 @@ if (!$hasLocation) {
     redirect('/user', 302);
 }
 
-$categories = fetchColumn(executeQuery('SELECT category_name FROM categories ORDER BY category_name ASC'));
+$categories = DB::fetchColumn(DB::query('SELECT category_name FROM categories ORDER BY category_name ASC'));
 $formValues = [
     'namaBarang' => '',
     'kategori' => '',

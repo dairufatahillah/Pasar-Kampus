@@ -9,7 +9,7 @@ if ($purchaseId < 1) {
     redirect('/pesanan', 302);
 }
 
-$purchase = fetch(executeQuery(
+$purchase = DB::fetch(DB::query(
     'SELECT * FROM v_purchase_history WHERE purchase_id = ?',
     [$purchaseId]
 ));

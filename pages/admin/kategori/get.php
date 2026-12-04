@@ -11,7 +11,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
 function single(): ?array
 {
     $id = (int) ($_GET['id'] ?? 0);
-    return fetch(executeQuery(
+    return DB::fetch(DB::query(
         'SELECT c.categories_id AS id, c.category_name AS nama FROM categories c WHERE c.categories_id = ?',
         [$id]
     )) ?: null;
@@ -32,13 +32,13 @@ function table(): array
         $bindings = [':name' => '%' . $search . '%'];
     }
 
-    $total = (int) fetch(executeQuery('SELECT COUNT(*) AS total FROM categories'))['total'];
-    $filtered = (int) fetch(executeQuery('SELECT COUNT(*) AS total FROM categories c' . $where, $bindings))['total'];
+    $total = (int) DB::fetch(DB::query('SELECT COUNT(*) AS total FROM categories'))['total'];
+    $filtered = (int) DB::fetch(DB::query('SELECT COUNT(*) AS total FROM categories c' . $where, $bindings))['total'];
     $orderColumns = [0 => 'c.categories_id', 1 => 'c.category_name', 2 => 'c.categories_id'];
     $orderIndex = (int) ($_GET['order'][0]['column'] ?? 0);
     $order = $orderColumns[$orderIndex] ?? 'c.categories_id';
     $direction = strtolower((string) ($_GET['order'][0]['dir'] ?? 'asc')) === 'desc' ? 'DESC' : 'ASC';
-    $rows = executeQuery(
+    $rows = DB::query(
         "SELECT c.categories_id AS id, c.category_name AS nama,
             COUNT(p.product_id) AS \"jmlBarang\"
          FROM categories c

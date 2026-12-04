@@ -43,8 +43,8 @@ function table(): array
         ];
     }
 
-    $total = (int) fetch(executeQuery('SELECT COUNT(*) AS total FROM requests'))['total'];
-    $filtered = (int) fetch(executeQuery('SELECT COUNT(*) AS total' . $from . $where, $bindings))['total'];
+    $total = (int) DB::fetch(DB::query('SELECT COUNT(*) AS total FROM requests'))['total'];
+    $filtered = (int) DB::fetch(DB::query('SELECT COUNT(*) AS total' . $from . $where, $bindings))['total'];
     $orderColumns = [
         0 => 'r.transaction_id',
         1 => "COALESCE(p.item_name, '')",
@@ -57,7 +57,7 @@ function table(): array
     $orderIndex = (int) ($_GET['order'][0]['column'] ?? 0);
     $order = $orderColumns[$orderIndex] ?? 'r.transaction_id';
     $direction = strtolower((string) ($_GET['order'][0]['dir'] ?? 'asc')) === 'desc' ? 'DESC' : 'ASC';
-    $rows = executeQuery(
+    $rows = DB::query(
         "SELECT r.transaction_id AS id,
             COALESCE(p.item_name, '') AS \"barangNama\",
             COALESCE(seller.name, '') AS penjual,

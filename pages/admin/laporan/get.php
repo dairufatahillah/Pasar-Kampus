@@ -18,7 +18,7 @@ const REPORT_FROM = " FROM reports r
 function single(): ?array
 {
     $id = (int) ($_GET['id'] ?? 0);
-    $report = fetch(executeQuery(
+    $report = DB::fetch(DB::query(
         "SELECT r.report_id AS id,
             COALESCE(reporter.name, '') || CASE WHEN reporter.name IS NOT NULL AND reporter_user.email IS NOT NULL THEN ' (' || reporter_user.email || ')' ELSE COALESCE(reporter_user.email, '') END AS pelapor,
             COALESCE(owner.name, '') || CASE WHEN owner.name IS NOT NULL AND owner_user.email IS NOT NULL THEN ' (' || owner_user.email || ')' ELSE COALESCE(owner_user.email, '') END AS terlapor,
@@ -72,8 +72,8 @@ function table(): array
         ];
     }
 
-    $total = (int) fetch(executeQuery('SELECT COUNT(*) AS total FROM reports'))['total'];
-    $filtered = (int) fetch(executeQuery('SELECT COUNT(DISTINCT r.report_id) AS total' . REPORT_FROM . $where, $bindings))['total'];
+    $total = (int) DB::fetch(DB::query('SELECT COUNT(*) AS total FROM reports'))['total'];
+    $filtered = (int) DB::fetch(DB::query('SELECT COUNT(DISTINCT r.report_id) AS total' . REPORT_FROM . $where, $bindings))['total'];
     $orderColumns = [
         0 => 'r.report_id',
         1 => 'reporter_user.email',
@@ -86,7 +86,7 @@ function table(): array
     $orderIndex = (int) ($_GET['order'][0]['column'] ?? 0);
     $order = $orderColumns[$orderIndex] ?? 'r.report_id';
     $direction = strtolower((string) ($_GET['order'][0]['dir'] ?? 'desc')) === 'asc' ? 'ASC' : 'DESC';
-    $rows = executeQuery(
+    $rows = DB::query(
         "SELECT r.report_id AS id,
             COALESCE(reporter_user.email, '-') AS pelapor,
             COALESCE(owner.name, '') || CASE WHEN owner.name IS NOT NULL AND owner_user.email IS NOT NULL THEN ' (' || owner_user.email || ')' ELSE COALESCE(owner_user.email, '') END AS terlapor,

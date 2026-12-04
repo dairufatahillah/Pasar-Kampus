@@ -48,7 +48,7 @@ function store_image(array $file, int $userId, int $type, string $label): array
 
 function insert_attachment(int $productId, array $image): void
 {
-    executeQuery(
+    DB::query(
         'INSERT INTO attachments (product_id, report_id, attachment_type, file_path, file_name, file_type, file_size, created_at, updated_at)
          VALUES (?, NULL, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)',
         [$productId, $image['type'], $image['url'], $image['name'], $image['mime'], $image['size']]
@@ -58,17 +58,17 @@ function insert_attachment(int $productId, array $image): void
 function sync_tags(int $productId, array $tags): void
 {
     // ponytail: replace the link set wholesale so removed chips actually disappear.
-    executeQuery('DELETE FROM products_tags WHERE productsproduct_id = ?', [$productId]);
+    DB::query('DELETE FROM products_tags WHERE productsproduct_id = ?', [$productId]);
 
     foreach ($tags as $name) {
-        $existing = fetch(executeQuery('SELECT id_tag FROM tags WHERE name_tag ILIKE ? LIMIT 1', [$name]));
+        $existing = DB::fetch(DB::query('SELECT id_tag FROM tags WHERE name_tag ILIKE ? LIMIT 1', [$name]));
         if ($existing) {
             $tagId = (int) $existing['id_tag'];
         } else {
-            $inserted = fetch(executeQuery('INSERT INTO tags (name_tag) VALUES (?) RETURNING id_tag', [$name]));
+            $inserted = DB::fetch(DB::query('INSERT INTO tags (name_tag) VALUES (?) RETURNING id_tag', [$name]));
             $tagId = (int) $inserted['id_tag'];
         }
-        executeQuery(
+        DB::query(
             'INSERT INTO products_tags (products_tagsid_tag, productsproduct_id) VALUES (?, ?) ON CONFLICT DO NOTHING',
             [$tagId, $productId]
         );
@@ -109,7 +109,7 @@ function upload_path(string $filePath): ?string
 
 function update(): string
 {
-    global $userId, $pdo;
+    global $userId;
 
     $data = [
         'id' => trim((string) ($_POST['id'] ?? '')),
@@ -152,12 +152,12 @@ function update(): string
     }
 
     $productId = (int) $data['id'];
-    if ($productId < 1 || !fetch(executeQuery('SELECT product_id FROM products WHERE product_id = ? AND user_id = ?', [$productId, $userId]))) {
+    if ($productId < 1 || !DB::fetch(DB::query('SELECT product_id FROM products WHERE product_id = ? AND user_id = ?', [$productId, $userId]))) {
         throw new InvalidArgumentException('Barang tidak ditemukan.');
     }
 
     $categoryId = 0;
-    foreach (fetchAll(executeQuery('SELECT categories_id, category_name FROM categories')) as $category) {
+    foreach (DB::fetchAll(DB::query('SELECT categories_id, category_name FROM categories')) as $category) {
         if (strcasecmp((string) $category['category_name'], $data['kategori']) === 0) {
             $categoryId = (int) $category['categories_id'];
             break;
@@ -182,7 +182,7 @@ function update(): string
         throw new InvalidArgumentException('Harga asli tidak boleh lebih rendah dari harga jual.');
     }
 
-    $oldCovers = fetchAll(executeQuery(
+    $oldCovers = DB::fetchAll(DB::query(
         'SELECT file_path FROM attachments WHERE product_id = ? AND attachment_type = 1',
         [$productId]
     ));
@@ -204,8 +204,8 @@ function update(): string
             }
         }
 
-        $pdo->beginTransaction();
-        executeQuery(
+        DB::connection()->beginTransaction();
+        DB::query(
             'UPDATE products
              SET category_id = ?, item_name = ?, description = ?, price = ?, original_price = ?, condition = ?, updated_at = CURRENT_TIMESTAMP
              WHERE product_id = ? AND user_id = ?',
@@ -213,7 +213,7 @@ function update(): string
         );
 
         if ($cover !== []) {
-            executeQuery('DELETE FROM attachments WHERE product_id = ? AND attachment_type = 1', [$productId]);
+            DB::query('DELETE FROM attachments WHERE product_id = ? AND attachment_type = 1', [$productId]);
             insert_attachment($productId, $cover);
         }
         foreach ($thumbs as $thumb) {
@@ -221,10 +221,10 @@ function update(): string
         }
         sync_tags($productId, parse_tags($_POST['tags'] ?? []));
 
-        $pdo->commit();
+        DB::connection()->commit();
     } catch (Throwable $error) {
-        if ($pdo->inTransaction()) {
-            $pdo->rollBack();
+        if (DB::connection()->inTransaction()) {
+            DB::connection()->rollBack();
         }
         foreach ($stored as $relative) {
             if (Local::check($relative)) {

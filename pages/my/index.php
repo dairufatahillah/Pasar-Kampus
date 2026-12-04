@@ -7,7 +7,7 @@ if (($session['role'] ?? '') === 'admin') {
 
 $userId = (int) ($session['user_id'] ?? 0);
 
-$profile = fetch(executeQuery(
+$profile = DB::fetch(DB::query(
     'SELECT profile_id FROM user_profiles WHERE user_id = ? ORDER BY profile_id DESC LIMIT 1',
     [$userId]
 ));
@@ -15,8 +15,8 @@ if ($profile) {
     redirect('/', 302);
 }
 
-$campuses = fetchColumn(executeQuery('SELECT campus_name FROM campuses ORDER BY campus_name'));
-$categories = fetchAll(executeQuery(
+$campuses = DB::fetchColumn(DB::query('SELECT campus_name FROM campuses ORDER BY campus_name'));
+$categories = DB::fetchAll(DB::query(
     'SELECT categories_id AS id, category_name AS name FROM categories ORDER BY categories_id'
 ));
 

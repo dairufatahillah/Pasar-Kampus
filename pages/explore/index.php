@@ -45,10 +45,10 @@ $perPage = 12;
 $categoryJson = json_encode(array_values($categoryFilter), JSON_UNESCAPED_UNICODE);
 $userId = (int) ($session['user_id'] ?? 0);
 
-$preferredRow = executeQuery('SELECT user_preferred_category_ids(?) AS ids', [$userId], 'fetch');
+$preferredRow = DB::query('SELECT user_preferred_category_ids(?) AS ids', [$userId], 'fetch');
 $preferredIds = is_array($preferredRow) ? (string) $preferredRow['ids'] : '[]';
 
-$totalRow = executeQuery(
+$totalRow = DB::query(
     'SELECT count_catalog_products(p_search => ?, p_categories => CAST(? AS jsonb),
         p_campus => ?, p_min_price => ?, p_max_price => ?, p_condition => ?,
         p_exclude_user_id => ?) AS total',
@@ -90,7 +90,7 @@ if ($page > $totalPages) {
     redirect('/explore' . ($redirectParams !== [] ? '?' . http_build_query($redirectParams) : ''), 302);
 }
 
-$products = fetchAll(executeQuery(
+$products = DB::fetchAll(DB::query(
     'SELECT * FROM search_catalog(p_search => ?, p_categories => CAST(? AS jsonb),
         p_campus => ?, p_min_price => ?, p_max_price => ?, p_condition => ?,
         p_sort => ?, p_seed => ?, p_exclude_user_id => ?,
@@ -99,8 +99,8 @@ $products = fetchAll(executeQuery(
      $sort, (string) $seed, $userId, $preferredIds, $perPage, ($page - 1) * $perPage]
 ));
 
-$categories = executeQuery('SELECT id, name FROM v_categories', [], 'fetchAll');
-$campuses = executeQuery('SELECT campus FROM v_campuses', [], 'fetchAll');
+$categories = DB::query('SELECT id, name FROM v_categories', [], 'fetchAll');
+$campuses = DB::query('SELECT campus FROM v_campuses', [], 'fetchAll');
 
 $conditionLabels = [
     1 => 'Bekas',

@@ -21,7 +21,7 @@ function create(): void
 
     $name = $result['nama'];
 
-    executeQuery('INSERT INTO categories (category_name) VALUES (?)', [$name]);
+    DB::query('INSERT INTO categories (category_name) VALUES (?)', [$name]);
 }
 
 function update(): void
@@ -39,7 +39,7 @@ function update(): void
     $name = $result['nama'];
     $id = (int) $result['id'];
 
-    $stmt = executeQuery('UPDATE categories SET category_name = ?, updated_at = CURRENT_TIMESTAMP WHERE categories_id = ?', [$name, $id]);
+    $stmt = DB::query('UPDATE categories SET category_name = ?, updated_at = CURRENT_TIMESTAMP WHERE categories_id = ?', [$name, $id]);
 
     if ($stmt->rowCount() === 0)
         throw new InvalidArgumentException('Kategori tidak ditemukan.');
@@ -48,13 +48,13 @@ function update(): void
 function delete(): void
 {
     $id = (int) ($_POST['id'] ?? 0);
-    if ((int) fetch(executeQuery('SELECT COUNT(*) AS total FROM products WHERE category_id = ?', [$id]))['total'] > 0) {
+    if ((int) DB::fetch(DB::query('SELECT COUNT(*) AS total FROM products WHERE category_id = ?', [$id]))['total'] > 0) {
         throw new InvalidArgumentException('Kategori tidak dapat dihapus karena masih digunakan oleh barang.');
     }
-    if ((int) fetch(executeQuery('SELECT COUNT(*) AS total FROM user_preferences WHERE category_id = ?', [$id]))['total'] > 0) {
+    if ((int) DB::fetch(DB::query('SELECT COUNT(*) AS total FROM user_preferences WHERE category_id = ?', [$id]))['total'] > 0) {
         throw new InvalidArgumentException('Kategori tidak dapat dihapus karena masih dipilih sebagai preferensi pengguna.');
     }
-    $stmt = executeQuery('DELETE FROM categories WHERE categories_id = ?', [$id]);
+    $stmt = DB::query('DELETE FROM categories WHERE categories_id = ?', [$id]);
     if ($stmt->rowCount() === 0) {
         throw new InvalidArgumentException('Kategori tidak ditemukan.');
     }

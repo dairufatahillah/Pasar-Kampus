@@ -37,12 +37,12 @@ $avatarUrl = '';
 // Expiry sweep is a maintenance job, not per-request work: run at most once a minute.
 $lastSweep = (int) ($_SESSION['expiry_sweep_at'] ?? 0);
 if (time() - $lastSweep >= 60) {
-    executeQuery('SELECT cancel_expired_purchases()');
+    DB::query('SELECT cancel_expired_purchases()');
     $_SESSION['expiry_sweep_at'] = time();
 }
 
 if ($isLoggedIn) {
-    $headerUser = executeQuery(
+    $headerUser = DB::query(
         'SELECT name, email, avatar_path FROM v_user_header WHERE user_id = ?',
         [$session['user_id']],
         'fetch'
@@ -98,7 +98,7 @@ $notifications = [
 ];
 
 if ($isLoggedIn && !$isAdmin) {
-    $notificationRow = fetch(executeQuery(
+    $notificationRow = DB::fetch(DB::query(
         'SELECT has_counter_offer, has_seller_offer, has_seller_order, has_buyer_order
          FROM v_user_notifications WHERE user_id = ?',
         [$session['user_id']]

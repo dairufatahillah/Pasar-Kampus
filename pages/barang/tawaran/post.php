@@ -54,12 +54,12 @@ function handle(): void
     try {
         switch ($action) {
             case 'banding':
-                executeQuery('SELECT counter_offer(?, ?, ?)', [post_id('offer_id', 'Tawaran'), $userId, post_id('price', 'Harga banding')]);
+                DB::query('SELECT counter_offer(?, ?, ?)', [post_id('offer_id', 'Tawaran'), $userId, post_id('price', 'Harga banding')]);
                 flash('success', 'Banding berhasil dikirim.');
                 break;
 
             case 'terima':
-                executeQuery('SELECT accept_offer(?, ?)', [post_id('offer_id', 'Tawaran'), $userId]);
+                DB::query('SELECT accept_offer(?, ?)', [post_id('offer_id', 'Tawaran'), $userId]);
                 flash('success', 'Tawaran diterima. Pembelian sudah dibuat.');
                 break;
 

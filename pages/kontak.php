@@ -7,7 +7,7 @@ $defaultName = '';
 $defaultEmail = (string) ($session['email'] ?? '');
 
 if ($userId > 0) {
-    $userRow = executeQuery(
+    $userRow = DB::query(
         'SELECT name FROM user_profiles WHERE user_id = ? ORDER BY profile_id DESC LIMIT 1',
         [$userId],
         'fetch'

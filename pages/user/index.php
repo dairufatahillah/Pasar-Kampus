@@ -2,7 +2,7 @@
 $session = Session::is_auth('/login');
 $userId = (int) ($session['user_id'] ?? 0);
 
-$profile = fetch(executeQuery(
+$profile = DB::fetch(DB::query(
     "SELECT u.email,
             p.name,
             p.phone,
@@ -29,12 +29,12 @@ $profile = fetch(executeQuery(
     [$userId]
 )) ?: [];
 
-$categories = executeQuery(
+$categories = DB::query(
     'SELECT categories_id AS id, category_name AS name FROM categories ORDER BY category_name',
     [],
     'fetchAll'
 );
-$campuses = array_map('strval', fetchColumn(executeQuery('SELECT campus_name FROM campuses ORDER BY campus_name')));
+$campuses = array_map('strval', DB::fetchColumn(DB::query('SELECT campus_name FROM campuses ORDER BY campus_name')));
 $selectedCategories = array_map('strval', json_decode((string) ($profile['category_ids'] ?? '[]'), true) ?: []);
 $profileName = trim((string) ($profile['name'] ?? '')) ?: 'Pengguna';
 $avatarUrl = trim((string) ($profile['avatar_url'] ?? ''));

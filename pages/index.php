@@ -2,10 +2,10 @@
 $session = Session::get();
 $userId = (int) ($session['user_id'] ?? 0);
 
-$preferredRow = executeQuery('SELECT user_preferred_category_ids(?) AS ids', [$userId], 'fetch');
+$preferredRow = DB::query('SELECT user_preferred_category_ids(?) AS ids', [$userId], 'fetch');
 $preferredIds = is_array($preferredRow) ? (string) $preferredRow['ids'] : '[]';
 
-$barang = fetchAll(executeQuery(
+$barang = DB::fetchAll(DB::query(
     "SELECT * FROM search_catalog(
         p_exclude_user_id => ?,
         p_prefer_category_ids => CAST(? AS jsonb),

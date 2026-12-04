@@ -20,7 +20,7 @@ function upload_path(string $filePath): ?string
 
 function hapus(): string
 {
-    global $userId, $pdo;
+    global $userId;
 
     $data = ['id' => trim((string) ($_POST['id'] ?? ''))];
 
@@ -30,21 +30,21 @@ function hapus(): string
     }
 
     $productId = (int) $data['id'];
-    if ($productId < 1 || !fetch(executeQuery('SELECT product_id FROM products WHERE product_id = ? AND user_id = ?', [$productId, $userId]))) {
+    if ($productId < 1 || !DB::fetch(DB::query('SELECT product_id FROM products WHERE product_id = ? AND user_id = ?', [$productId, $userId]))) {
         throw new InvalidArgumentException('Barang tidak ditemukan.');
     }
 
-    $attachments = fetchAll(executeQuery('SELECT file_path FROM attachments WHERE product_id = ?', [$productId]));
+    $attachments = DB::fetchAll(DB::query('SELECT file_path FROM attachments WHERE product_id = ?', [$productId]));
 
-    $pdo->beginTransaction();
+    DB::connection()->beginTransaction();
     try {
         // attachments.product_id is ON DELETE SET NULL, so remove the rows explicitly.
-        executeQuery('DELETE FROM attachments WHERE product_id = ?', [$productId]);
-        executeQuery('DELETE FROM products WHERE product_id = ? AND user_id = ?', [$productId, $userId]);
-        $pdo->commit();
+        DB::query('DELETE FROM attachments WHERE product_id = ?', [$productId]);
+        DB::query('DELETE FROM products WHERE product_id = ? AND user_id = ?', [$productId, $userId]);
+        DB::connection()->commit();
     } catch (Throwable $error) {
-        if ($pdo->inTransaction()) {
-            $pdo->rollBack();
+        if (DB::connection()->inTransaction()) {
+            DB::connection()->rollBack();
         }
         throw $error;
     }

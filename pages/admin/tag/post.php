@@ -21,7 +21,7 @@ function create(): void
     
     $name = $result['nama'];
 
-    executeQuery('INSERT INTO tags (name_tag) VALUES (?)', [$name]);
+    DB::query('INSERT INTO tags (name_tag) VALUES (?)', [$name]);
 }
 
 function update(): void
@@ -39,7 +39,7 @@ function update(): void
     $name = $result['nama'];
     $id = (int) $result['id'];
 
-    $stmt = executeQuery('UPDATE tags SET name_tag = ?, updated_at = CURRENT_TIMESTAMP WHERE id_tag = ?', [$name, $id]);
+    $stmt = DB::query('UPDATE tags SET name_tag = ?, updated_at = CURRENT_TIMESTAMP WHERE id_tag = ?', [$name, $id]);
     if ($stmt->rowCount() === 0) {
         throw new InvalidArgumentException('Tag tidak ditemukan.');
     }
@@ -48,7 +48,7 @@ function update(): void
 function delete(): void
 {
     $id = (int) ($_POST['id'] ?? 0);
-    $stmt = executeQuery('DELETE FROM tags WHERE id_tag = ?', [$id]);
+    $stmt = DB::query('DELETE FROM tags WHERE id_tag = ?', [$id]);
     if ($stmt->rowCount() === 0) {
         throw new InvalidArgumentException('Tag tidak ditemukan.');
     }

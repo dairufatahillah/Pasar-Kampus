@@ -38,7 +38,7 @@ if ($start !== null && $end !== null && $start > $end) {
 $perPage = 5;
 $statusFilter = $status !== '' ? $status : null;
 
-$totalRow = executeQuery(
+$totalRow = DB::query(
     'SELECT count_offers(?, ?, ?, ?, ?, ?) AS total',
     [$userId, 'buyer', $q, $statusFilter, $start, $end],
     'fetch'
@@ -72,7 +72,7 @@ if ($page > $totalPages) {
     redirect('/tawaran' . ($redirectParams !== [] ? '?' . http_build_query($redirectParams) : ''), 302);
 }
 
-$items = fetchAll(executeQuery(
+$items = DB::fetchAll(DB::query(
     'SELECT * FROM offer_rows(?, ?, ?, ?, ?, ?, ?, ?)',
     [$userId, 'buyer', $q, $statusFilter, $start, $end, $perPage, ($page - 1) * $perPage]
 ));

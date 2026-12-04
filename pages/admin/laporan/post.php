@@ -13,7 +13,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
 function delete(): void
 {
     $id = (int) ($_POST['id'] ?? 0);
-    $stmt = executeQuery('DELETE FROM reports WHERE report_id = ?', [$id]);
+    $stmt = DB::query('DELETE FROM reports WHERE report_id = ?', [$id]);
     if ($stmt->rowCount() === 0) {
         throw new InvalidArgumentException('Laporan tidak ditemukan.');
     }
@@ -31,7 +31,7 @@ function resolve(): void
     $result = (object) $validation->validated();
     $id = (int) $result->id;
 
-    $report = fetch(executeQuery(
+    $report = DB::fetch(DB::query(
         'SELECT product.user_id AS target_user_id FROM reports r LEFT JOIN products product ON product.product_id = r.product_id WHERE r.report_id = ?',
         [$id]
     ));
@@ -39,12 +39,12 @@ function resolve(): void
         throw new InvalidArgumentException('Laporan tidak ditemukan.');
     }
 
-    executeQuery(
+    DB::query(
         'UPDATE reports SET review_status = ?, decision = ?, updated_at = CURRENT_TIMESTAMP WHERE report_id = ?',
         [$result->decision === 'Abaikan' ? 'Diabaikan' : 'Selesai', $result->decision, $id]
     );
     if ($result->decision !== 'Abaikan' && $report['target_user_id'] !== null) {
-        executeQuery(
+        DB::query(
             'UPDATE users SET account_status = ?, notes = ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ? AND deleted_at IS FALSE',
             [$result->decision, 'Sanksi dari Laporan Aduan #' . $id, (int) $report['target_user_id']]
         );

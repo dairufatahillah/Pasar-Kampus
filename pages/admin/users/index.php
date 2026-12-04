@@ -1,6 +1,6 @@
 <?php
 Session::role_include('admin');
-$userPreferenceCategories = executeQuery(
+$userPreferenceCategories = DB::query(
     'SELECT categories_id AS id, category_name AS name FROM categories ORDER BY category_name ASC',
     [],
     'fetchAll'

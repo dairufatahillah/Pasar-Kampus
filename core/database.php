@@ -1,51 +1,70 @@
 <?php
 
-$driver = $_ENV['DB_DRIVER'] ?? getenv('DB_DRIVER') ?: 'pgsql';
-$host   = $_ENV['DB_HOST'] ?? getenv('DB_HOST') ?: '127.0.0.1';
-$port   = $_ENV['DB_PORT'] ?? getenv('DB_PORT') ?: '5432';
-$db     = $_ENV['DB_NAME'] ?? $_ENV['DB_DATABASE'] ?? getenv('DB_NAME') ?: getenv('DB_DATABASE') ?: 'pasar_kampus';
-$user   = $_ENV['DB_USER'] ?? $_ENV['DB_USERNAME'] ?? getenv('DB_USER') ?: getenv('DB_USERNAME') ?: 'postgres';
-$pass   = $_ENV['DB_PASS'] ?? $_ENV['DB_PASSWORD'] ?? getenv('DB_PASS') ?: getenv('DB_PASSWORD') ?: 'postgres';
-$sslmode = $_ENV['DB_SSLMODE'] ?? getenv('DB_SSLMODE') ?: (($host === '127.0.0.1' || $host === 'localhost') ? 'disable' : 'prefer');
+class DB
+{
+	/** The single PDO connection for the request; opened on first use. */
+	private static ?PDO $pdo = null;
 
-try {
-    $dsn = "$driver:host=$host;port=$port;dbname=$db";
-    if ($driver === 'pgsql') $dsn .= ";sslmode=$sslmode";
-    
-    $pdo = new PDO($dsn, $user, $pass);
+	public static function connection(): PDO
+	{
+		if (self::$pdo !== null) {
+			return self::$pdo;
+		}
 
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-} catch (PDOException $e) {
-    die("Koneksi database gagal: " . $e->getMessage());
-}
+		$driver = $_ENV['DB_DRIVER'] ?? getenv('DB_DRIVER') ?: 'pgsql';
+		$host   = $_ENV['DB_HOST'] ?? getenv('DB_HOST') ?: '127.0.0.1';
+		$port   = $_ENV['DB_PORT'] ?? getenv('DB_PORT') ?: '5432';
+		$db     = $_ENV['DB_NAME'] ?? $_ENV['DB_DATABASE'] ?? getenv('DB_NAME') ?: getenv('DB_DATABASE') ?: 'pasar_kampus';
+		$user   = $_ENV['DB_USER'] ?? $_ENV['DB_USERNAME'] ?? getenv('DB_USER') ?: getenv('DB_USERNAME') ?: 'postgres';
+		$pass   = $_ENV['DB_PASS'] ?? $_ENV['DB_PASSWORD'] ?? getenv('DB_PASS') ?: getenv('DB_PASSWORD') ?: 'postgres';
+		$sslmode = $_ENV['DB_SSLMODE'] ?? getenv('DB_SSLMODE') ?: (($host === '127.0.0.1' || $host === 'localhost') ? 'disable' : 'prefer');
 
-function fetch(PDOStatement $stmt) {
-    return $stmt->fetch(PDO::FETCH_ASSOC);
-}
+		try {
+			$dsn = "$driver:host=$host;port=$port;dbname=$db";
+			if ($driver === 'pgsql') $dsn .= ";sslmode=$sslmode";
 
-function fetchAll(PDOStatement $stmt, bool $assoc = true) {
-    return $stmt->fetchAll($assoc ? PDO::FETCH_ASSOC : PDO::FETCH_NUM);
-}
+			self::$pdo = new PDO($dsn, $user, $pass);
 
-function fetchColumn(PDOStatement $stmt) {
-    return $stmt->fetchAll(PDO::FETCH_COLUMN);
-}
+			self::$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+		} catch (PDOException $e) {
+			die("Koneksi database gagal: " . $e->getMessage());
+		}
 
-function executeQuery(string $query, array $bind = [], ?callable $callback = null) {
-    global $pdo;
+		return self::$pdo;
+	}
 
-    if ($callback !== null && (!is_string($callback) || !in_array($callback, ['fetch', 'fetchAll', 'fetchColumn'], true))) {
-        throw new InvalidArgumentException('Callback must be fetch, fetchAll, or fetchColumn.');
-    }
+	public static function fetch(PDOStatement $stmt)
+	{
+		return $stmt->fetch(PDO::FETCH_ASSOC);
+	}
 
-    $stmt = $pdo->prepare($query);
-    $stmt->execute($bind);
+	public static function fetchAll(PDOStatement $stmt, bool $assoc = true)
+	{
+		return $stmt->fetchAll($assoc ? PDO::FETCH_ASSOC : PDO::FETCH_NUM);
+	}
 
-    if ($callback === null) {
-        return $stmt;
-    }
+	public static function fetchColumn(PDOStatement $stmt)
+	{
+		return $stmt->fetchAll(PDO::FETCH_COLUMN);
+	}
 
-    return $callback === 'fetchAll'
-        ? fetchAll($stmt, $bind === [] || is_string(array_key_first($bind)))
-        : $callback($stmt);
+	public static function query(string $query, array $bind = [], ?string $callback = null)
+	{
+		if ($callback !== null && !in_array($callback, ['fetch', 'fetchAll', 'fetchColumn'], true)) {
+			throw new InvalidArgumentException('Callback must be fetch, fetchAll, or fetchColumn.');
+		}
+
+		$stmt = self::connection()->prepare($query);
+		$stmt->execute($bind);
+
+		if ($callback === null) {
+			return $stmt;
+		}
+
+		if ($callback === 'fetchAll') {
+			return self::fetchAll($stmt, $bind === [] || is_string(array_key_first($bind)));
+		}
+
+		return self::{$callback}($stmt);
+	}
 }

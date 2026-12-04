@@ -2,9 +2,9 @@
 
 Session::is_auth('/login');
 
-$categories = fetchColumn(executeQuery('SELECT category_name FROM categories ORDER BY category_name ASC'));
+$categories = DB::fetchColumn(DB::query('SELECT category_name FROM categories ORDER BY category_name ASC'));
 
-$editProductRow = executeQuery(
+$editProductRow = DB::query(
     'SELECT * FROM v_product_display WHERE id = ?',
     [(int) ($_GET['id'] ?? 0)],
     'fetch'
@@ -22,7 +22,7 @@ $formValues = [
 $productId = (int) ($editProduct['id'] ?? 0);
 $coverImage = '';
 $thumbImages = [];
-foreach (fetchAll(executeQuery(
+foreach (DB::fetchAll(DB::query(
     'SELECT attachment_type, file_path FROM attachments WHERE product_id = ? ORDER BY attachment_type ASC, attachment_id ASC',
     [$productId]
 )) as $attachment) {
@@ -37,7 +37,7 @@ foreach (fetchAll(executeQuery(
     }
 }
 $thumbImages = array_slice($thumbImages, 0, 5);
-$productTags = fetchColumn(executeQuery(
+$productTags = DB::fetchColumn(DB::query(
     'SELECT t.name_tag FROM tags t JOIN products_tags pt ON pt.products_tagsid_tag = t.id_tag WHERE pt.productsproduct_id = ? ORDER BY t.name_tag ASC',
     [$productId]
 ));

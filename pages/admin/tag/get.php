@@ -11,7 +11,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
 function single(): ?array
 {
     $id = (int) ($_GET['id'] ?? 0);
-    return fetch(executeQuery(
+    return DB::fetch(DB::query(
         'SELECT id_tag AS id, name_tag AS nama FROM tags WHERE id_tag = ?',
         [$id]
     )) ?: null;
@@ -32,13 +32,13 @@ function table(): array
         $bindings = [':name' => '%' . $search . '%'];
     }
 
-    $total = (int) fetch(executeQuery('SELECT COUNT(*) AS total FROM tags'))['total'];
-    $filtered = (int) fetch(executeQuery('SELECT COUNT(*) AS total FROM tags t' . $where, $bindings))['total'];
+    $total = (int) DB::fetch(DB::query('SELECT COUNT(*) AS total FROM tags'))['total'];
+    $filtered = (int) DB::fetch(DB::query('SELECT COUNT(*) AS total FROM tags t' . $where, $bindings))['total'];
     $orderColumns = [0 => 't.id_tag', 1 => 't.name_tag', 2 => 't.id_tag'];
     $orderIndex = (int) ($_GET['order'][0]['column'] ?? 0);
     $order = $orderColumns[$orderIndex] ?? 't.id_tag';
     $direction = strtolower((string) ($_GET['order'][0]['dir'] ?? 'asc')) === 'desc' ? 'DESC' : 'ASC';
-    $rows = executeQuery(
+    $rows = DB::query(
         'SELECT t.id_tag AS id, t.name_tag AS nama, COUNT(DISTINCT pt.productsproduct_id) AS "jmlProduk"
          FROM tags t
          LEFT JOIN products_tags pt ON pt.products_tagsid_tag = t.id_tag' . $where .

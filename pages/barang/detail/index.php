@@ -8,7 +8,7 @@ if (!is_string($productIdInput) || trim($productIdInput) === '') {
 }
 
 $productId = (int) $productIdInput;
-$product = executeQuery('SELECT * FROM v_product_display WHERE id = ?', [$productId], 'fetch');
+$product = DB::query('SELECT * FROM v_product_display WHERE id = ?', [$productId], 'fetch');
 if (!$product) {
     flash('warning', 'Barang tidak ditemukan atau telah dihapus!');
     redirect('/explore', 302);
@@ -20,7 +20,7 @@ $isOwner = $isLoggedIn && $buyerId !== null && (int) $product['user_id'] === (in
 $isAvailable = $product['lifecycle'] === 'Belum Terjual';
 $sold = in_array((string) $product['lifecycle'], ['Appointment', 'Pickup', 'Done'], true);
 
-$viewer = fetch(executeQuery('SELECT * FROM product_viewer_state(?, ?)', [$dbProductId, (int) ($buyerId ?? 0)]));
+$viewer = DB::fetch(DB::query('SELECT * FROM product_viewer_state(?, ?)', [$dbProductId, (int) ($buyerId ?? 0)]));
 $viewerOffer = is_array($viewer) && $viewer['offer_id'] !== null ? $viewer : null;
 $viewerPurchaseId = is_array($viewer) && $viewer['purchase_id'] !== null ? (int) $viewer['purchase_id'] : 0;
 
@@ -45,7 +45,7 @@ if ($isLoggedIn) {
 
 $viewerInvoiceId = 0;
 if ($state === 'purchase' && $product['lifecycle'] === 'Done') {
-    $invoiceRow = fetch(executeQuery(
+    $invoiceRow = DB::fetch(DB::query(
         'SELECT invoice_id FROM v_purchase_history WHERE purchase_id = ?',
         [$viewerPurchaseId]
     ));
@@ -68,7 +68,7 @@ $gallery = json_decode((string) $product['gallery'], true) ?: [(string) $product
 $tags = json_decode((string) $product['tags'], true) ?: [];
 $mainImage = $gallery[0];
 
-$sellerHeader = fetch(executeQuery(
+$sellerHeader = DB::fetch(DB::query(
     'SELECT avatar_path FROM v_user_header WHERE user_id = ?',
     [(int) $product['user_id']]
 ));
@@ -77,10 +77,10 @@ $sellerAvatarUrl = $sellerAvatarPath === ''
     ? asset('img/profile-placeholder.webp')
     : (preg_match('~^(https?:)?//|^/~', $sellerAvatarPath) === 1 ? $sellerAvatarPath : upload($sellerAvatarPath));
 
-$preferredRow = executeQuery('SELECT user_preferred_category_ids(?) AS ids', [(int) ($buyerId ?? 0)], 'fetch');
+$preferredRow = DB::query('SELECT user_preferred_category_ids(?) AS ids', [(int) ($buyerId ?? 0)], 'fetch');
 $preferredIds = is_array($preferredRow) ? (string) $preferredRow['ids'] : '[]';
 
-$recommendations = fetchAll(executeQuery(
+$recommendations = DB::fetchAll(DB::query(
     'SELECT * FROM search_catalog(p_exclude_id => ?, p_exclude_user_id => ?,
         p_prefer_category_ids => CAST(? AS jsonb), p_seed => ?, p_limit => 8)',
     [$dbProductId, (int) ($buyerId ?? 0), $preferredIds, (string) random_int(100000, 999999)]

@@ -55,13 +55,13 @@ function handle(): void
         switch ($action) {
             case 'nego':
                 $productId = post_id('product_id', 'Barang');
-                executeQuery('SELECT place_offer(?, ?, ?)', [$productId, $userId, post_id('price', 'Harga tawaran')]);
+                DB::query('SELECT place_offer(?, ?, ?)', [$productId, $userId, post_id('price', 'Harga tawaran')]);
                 flash('success', 'Tawaran berhasil dikirim.');
                 break;
 
             case 'beli':
                 $productId = post_id('product_id', 'Barang');
-                executeQuery('SELECT create_purchase(?, ?)', [$productId, $userId]);
+                DB::query('SELECT create_purchase(?, ?)', [$productId, $userId]);
                 flash('success', 'Pembelian berhasil diajukan.');
                 break;
 

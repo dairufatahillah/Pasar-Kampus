@@ -15,7 +15,7 @@ $categoryInput = is_array($categoryInput) ? $categoryInput : [$categoryInput];
 $statusInput = $getString('status');
 $page = max(1, (int) ($_GET['page'] ?? 1));
 
-$categories = executeQuery('SELECT name FROM v_categories', [], 'fetchAll');
+$categories = DB::query('SELECT name FROM v_categories', [], 'fetchAll');
 $categoryOptions = array_map(static fn (array $category): string => (string) $category['name'], $categories);
 $statusOptions = ['Dijual', 'Pemesanan', 'Pengambilan', 'Terjual'];
 
@@ -32,7 +32,7 @@ $perPage = 10;
 $categoryJson = json_encode(array_values($categoryFilter), JSON_UNESCAPED_UNICODE);
 $statusFilter = $statusInput !== '' ? $statusInput : null;
 
-$totalRow = executeQuery(
+$totalRow = DB::query(
     'SELECT count_owner_products(?, ?, CAST(? AS jsonb), ?) AS total',
     [$userId, $q, $categoryJson, $statusFilter],
     'fetch'
@@ -59,7 +59,7 @@ if ($page > $totalPages) {
     redirect('/barang' . ($redirectParams !== [] ? '?' . http_build_query($redirectParams) : ''), 302);
 }
 
-$items = fetchAll(executeQuery(
+$items = DB::fetchAll(DB::query(
     'SELECT * FROM owner_products(?, ?, CAST(? AS jsonb), ?, ?, ?)',
     [$userId, $q, $categoryJson, $statusFilter, $perPage, ($page - 1) * $perPage]
 ));
@@ -93,20 +93,20 @@ if ($totalPages <= 7) {
     $pageNumbers[] = $totalPages;
 }
 
-$statsRow = executeQuery('SELECT * FROM v_owner_product_stats WHERE user_id = ?', [$userId], 'fetch');
+$statsRow = DB::query('SELECT * FROM v_owner_product_stats WHERE user_id = ?', [$userId], 'fetch');
 $stats = is_array($statsRow)
     ? $statsRow
     : ['barang' => 0, 'dijual' => 0, 'pesanan' => 0, 'terjual' => 0];
 
 // Seller-level activity counters for the strip: offers still waiting for the
 // seller's answer (stage 1), and purchases that are neither finished nor cancelled.
-$activeOfferRow = fetch(executeQuery(
+$activeOfferRow = DB::fetch(DB::query(
     "SELECT COUNT(*) AS total FROM v_offer_inbox WHERE seller_id = ? AND status = 'OPEN' AND stage = 1",
     [$userId]
 ));
 $activeOfferCount = (int) ($activeOfferRow['total'] ?? 0);
 
-$activeOrderRow = fetch(executeQuery(
+$activeOrderRow = DB::fetch(DB::query(
     "SELECT COUNT(*) AS total FROM v_purchase_history WHERE seller_id = ? AND status IN ('appointment', 'pickup')",
     [$userId]
 ));

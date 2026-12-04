@@ -11,7 +11,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
 function single(): ?array
 {
     $id = (int) ($_GET['id'] ?? 0);
-    $user = fetch(executeQuery(
+    $user = DB::fetch(DB::query(
         "SELECT u.user_id AS id, p.profile_id AS profile_id,
             COALESCE(p.name, '') AS name,
             COALESCE(p.phone, '') AS phone,
@@ -57,8 +57,8 @@ function table(): array
         $bindings = [':name' => $term, ':nim' => $term, ':campus' => $term, ':email' => $term, ':status' => $term];
     }
 
-    $total = (int) fetch(executeQuery('SELECT COUNT(*) AS total FROM users u WHERE u.deleted_at IS FALSE'))['total'];
-    $filtered = (int) fetch(executeQuery(
+    $total = (int) DB::fetch(DB::query('SELECT COUNT(*) AS total FROM users u WHERE u.deleted_at IS FALSE'))['total'];
+    $filtered = (int) DB::fetch(DB::query(
         "SELECT COUNT(*) AS total FROM users u LEFT JOIN user_profiles p ON p.user_id = u.user_id" . $where,
         $bindings
     ))['total'];
@@ -69,7 +69,7 @@ function table(): array
     $orderIndex = (int) ($_GET['order'][0]['column'] ?? 0);
     $order = $orderColumns[$orderIndex] ?? 'u.user_id';
     $direction = strtolower((string) ($_GET['order'][0]['dir'] ?? 'asc')) === 'desc' ? 'DESC' : 'ASC';
-    $rows = executeQuery(
+    $rows = DB::query(
         "SELECT u.user_id AS id, COALESCE(p.name, '') AS nama,
             COALESCE(p.student_number, '') AS nim, COALESCE(p.campus, '') AS kampus,
             u.email, CASE WHEN u.role = 'admin' THEN 'Admin' ELSE 'Mahasiswa' END AS role,

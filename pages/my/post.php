@@ -16,7 +16,7 @@ if (($session['role'] ?? '') === 'admin') {
     redirect('/admin', 303);
 }
 
-$existing = fetch(executeQuery(
+$existing = DB::fetch(DB::query(
     'SELECT profile_id FROM user_profiles WHERE user_id = ? ORDER BY profile_id DESC LIMIT 1',
     [$userId]
 ));
@@ -87,7 +87,7 @@ function save_profile(): string
     $result = $validation->validated();
 
     $campus = (string) ($result['campus'] ?? '');
-    if (!fetch(executeQuery('SELECT 1 FROM campuses WHERE campus_name = ? LIMIT 1', [$campus]))) {
+    if (!DB::fetch(DB::query('SELECT 1 FROM campuses WHERE campus_name = ? LIMIT 1', [$campus]))) {
         throw new InvalidArgumentException('Pilih kampus dari daftar.');
     }
 
@@ -99,7 +99,7 @@ function save_profile(): string
         throw new InvalidArgumentException('Pilih minimal satu kategori.');
     }
     $placeholders = implode(',', array_fill(0, count($preferences), '?'));
-    $validCount = (int) fetch(executeQuery(
+    $validCount = (int) DB::fetch(DB::query(
         "SELECT COUNT(*) AS total FROM categories WHERE categories_id IN ({$placeholders})",
         $preferences
     ))['total'];
@@ -116,7 +116,7 @@ function save_profile(): string
         throw new InvalidArgumentException('Lokasi tidak valid.');
     }
 
-    $conflict = fetch(executeQuery(
+    $conflict = DB::fetch(DB::query(
         'SELECT profile_identity_conflict(0, ?, ?) AS conflict',
         [(string) ($result['phone'] ?? ''), (string) ($result['student_number'] ?? '')]
     ))['conflict'];
@@ -125,10 +125,9 @@ function save_profile(): string
         throw new InvalidArgumentException($conflict);
     }
 
-    global $pdo;
-    $pdo->beginTransaction();
+    DB::connection()->beginTransaction();
     try {
-        $row = fetch(executeQuery(
+        $row = DB::fetch(DB::query(
             'INSERT INTO user_profiles (user_id, name, phone, campus, student_number, district, subdistrict, default_lat, default_lng)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING profile_id',
             [
@@ -146,12 +145,12 @@ function save_profile(): string
         $profileId = (int) $row['profile_id'];
 
         foreach ($preferences as $categoryId) {
-            executeQuery('INSERT INTO user_preferences (profile_id, category_id) VALUES (?, ?)', [$profileId, (int) $categoryId]);
+            DB::query('INSERT INTO user_preferences (profile_id, category_id) VALUES (?, ?)', [$profileId, (int) $categoryId]);
         }
-        $pdo->commit();
+        DB::connection()->commit();
     } catch (Throwable $error) {
-        if ($pdo->inTransaction()) {
-            $pdo->rollBack();
+        if (DB::connection()->inTransaction()) {
+            DB::connection()->rollBack();
         }
         throw $error;
     }

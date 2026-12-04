@@ -11,7 +11,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
 function single(): ?array
 {
     $id = (int) ($_GET['id'] ?? 0);
-    return fetch(executeQuery(
+    return DB::fetch(DB::query(
         'SELECT campus_id AS id, campus_name AS nama FROM campuses WHERE campus_id = ?',
         [$id]
     )) ?: null;
@@ -32,13 +32,13 @@ function table(): array
         $bindings = [':name' => '%' . $search . '%'];
     }
 
-    $total = (int) fetch(executeQuery('SELECT COUNT(*) AS total FROM campuses'))['total'];
-    $filtered = (int) fetch(executeQuery('SELECT COUNT(*) AS total FROM campuses c' . $where, $bindings))['total'];
+    $total = (int) DB::fetch(DB::query('SELECT COUNT(*) AS total FROM campuses'))['total'];
+    $filtered = (int) DB::fetch(DB::query('SELECT COUNT(*) AS total FROM campuses c' . $where, $bindings))['total'];
     $orderColumns = [0 => 'c.campus_id', 1 => 'c.campus_name', 2 => 'COUNT(p.user_id)'];
     $orderIndex = (int) ($_GET['order'][0]['column'] ?? 0);
     $order = $orderColumns[$orderIndex] ?? 'c.campus_id';
     $direction = strtolower((string) ($_GET['order'][0]['dir'] ?? 'asc')) === 'desc' ? 'DESC' : 'ASC';
-    $rows = executeQuery(
+    $rows = DB::query(
         'SELECT c.campus_id AS id, c.campus_name AS nama,
             COUNT(p.user_id) AS "jmlPengguna"
          FROM campuses c

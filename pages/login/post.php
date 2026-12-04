@@ -49,7 +49,7 @@ function process(): void
 
     $result = (object) $validation->validated();
 
-    $user = executeQuery(
+    $user = DB::query(
         "SELECT u.*, p.name, p.phone, p.campus, p.subdistrict, p.district
         FROM users u
         LEFT JOIN user_profiles p ON u.user_id = p.user_id

@@ -11,7 +11,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
 function edit_product(): ?array
 {
     $id = (int) ($_GET['id'] ?? 0);
-    $product = fetch(executeQuery(
+    $product = DB::fetch(DB::query(
         "SELECT p.product_id AS id,
             p.item_name AS nama,
             COALESCE(seller.name, '') AS penjual,
@@ -38,7 +38,7 @@ function edit_product(): ?array
     // The modal writes this with textContent, so decode the entities that
     // Quill left in the stored markup.
     $product['description'] = html_entity_decode((string) $product['description'], ENT_QUOTES | ENT_HTML5, 'UTF-8');
-    $product['requests'] = executeQuery(
+    $product['requests'] = DB::query(
         "SELECT COALESCE(buyer.name, '') AS pembeli,
             COALESCE(buyer.campus, '') AS kampus,
             r.created_at AS waktu,
@@ -79,8 +79,8 @@ function table(): array
         $bindings = [':search_name' => $term, ':search_seller' => $term, ':search_category' => $term];
     }
 
-    $total = (int) fetch(executeQuery('SELECT COUNT(*) AS total FROM products'))['total'];
-    $filtered = (int) fetch(executeQuery('SELECT COUNT(*) AS total' . $from . $whereSql, $bindings))['total'];
+    $total = (int) DB::fetch(DB::query('SELECT COUNT(*) AS total FROM products'))['total'];
+    $filtered = (int) DB::fetch(DB::query('SELECT COUNT(*) AS total' . $from . $whereSql, $bindings))['total'];
     $orderColumns = [
         0 => 'p.product_id',
         1 => 'p.item_name',
@@ -91,7 +91,7 @@ function table(): array
     $orderIndex = (int) ($_GET['order'][0]['column'] ?? 0);
     $order = $orderColumns[$orderIndex] ?? 'p.product_id';
     $direction = strtolower((string) ($_GET['order'][0]['dir'] ?? 'asc')) === 'desc' ? 'DESC' : 'ASC';
-    $rows = executeQuery(
+    $rows = DB::query(
         "SELECT p.product_id AS id,
             p.item_name AS nama,
             COALESCE(up.name, '') AS penjual,

@@ -50,7 +50,7 @@ function user_preference_ids(): array
     $placeholders = implode(', ', array_fill(0, count($ids), '?'));
     $validIds = array_map(
         'intval',
-        executeQuery(
+        DB::query(
             "SELECT categories_id FROM categories WHERE categories_id IN ({$placeholders})",
             $ids,
             'fetchColumn'
@@ -66,7 +66,7 @@ function user_preference_ids(): array
 
 function sync_user_preferences(int $profileId, array $categoryIds): void
 {
-    executeQuery('DELETE FROM user_preferences WHERE profile_id = ?', [$profileId]);
+    DB::query('DELETE FROM user_preferences WHERE profile_id = ?', [$profileId]);
     if ($categoryIds === []) {
         return;
     }
@@ -77,7 +77,7 @@ function sync_user_preferences(int $profileId, array $categoryIds): void
         $bindings[] = $profileId;
         $bindings[] = $categoryId;
     }
-    executeQuery(
+    DB::query(
         "INSERT INTO user_preferences (profile_id, category_id) VALUES {$placeholders}",
         $bindings
     );
@@ -97,7 +97,7 @@ function create(): void
     $profile = user_profile_values();
     $preferenceIds = user_preference_ids();
 
-    $conflict = fetch(executeQuery(
+    $conflict = DB::fetch(DB::query(
         'SELECT profile_identity_conflict(0, ?, ?) AS conflict',
         [$profile['phone'], $profile['student_number']]
     ))['conflict'];
@@ -106,22 +106,21 @@ function create(): void
         throw new InvalidArgumentException($conflict);
     }
 
-    global $pdo;
-    $pdo->beginTransaction();
+    DB::connection()->beginTransaction();
     try {
-        $user = fetch(executeQuery(
+        $user = DB::fetch(DB::query(
             "INSERT INTO users (email, password, role, account_status) VALUES (?, ?, ?, 'Aktif') RETURNING user_id",
             [$result->email, password_hash($result->password, PASSWORD_DEFAULT), $result->role === 'Admin' ? 'admin' : 'user']
         ));
-        $profileRow = fetch(executeQuery(
+        $profileRow = DB::fetch(DB::query(
             'INSERT INTO user_profiles (user_id, name, phone, campus, student_number, subdistrict, district) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING profile_id',
             [(int) $user['user_id'], $profile['name'], $profile['phone'], $profile['campus'], $profile['student_number'], $profile['subdistrict'], $profile['district']]
         ));
         sync_user_preferences((int) $profileRow['profile_id'], $preferenceIds);
-        $pdo->commit();
+        DB::connection()->commit();
     } catch (Throwable $error) {
-        if ($pdo->inTransaction()) {
-            $pdo->rollBack();
+        if (DB::connection()->inTransaction()) {
+            DB::connection()->rollBack();
         }
         throw $error;
     }
@@ -130,7 +129,7 @@ function create(): void
 function update(): void
 {
     $id = (int) ($_POST['id'] ?? 0);
-    $user = fetch(executeQuery('SELECT role FROM users WHERE user_id = ? AND deleted_at IS FALSE', [$id]));
+    $user = DB::fetch(DB::query('SELECT role FROM users WHERE user_id = ? AND deleted_at IS FALSE', [$id]));
     if (!$user) {
         throw new InvalidArgumentException('Pengguna tidak ditemukan.');
     }
@@ -157,9 +156,9 @@ function update(): void
     $profile = user_profile_values();
     $preferenceIds = user_preference_ids();
 
-    $existingProfile = fetch(executeQuery('SELECT profile_id FROM user_profiles WHERE user_id = ? ORDER BY profile_id DESC LIMIT 1', [$id]));
+    $existingProfile = DB::fetch(DB::query('SELECT profile_id FROM user_profiles WHERE user_id = ? ORDER BY profile_id DESC LIMIT 1', [$id]));
 
-    $conflict = fetch(executeQuery(
+    $conflict = DB::fetch(DB::query(
         'SELECT profile_identity_conflict(?, ?, ?) AS conflict',
         [$existingProfile ? (int) $existingProfile['profile_id'] : 0, $profile['phone'], $profile['student_number']]
     ))['conflict'];
@@ -168,21 +167,20 @@ function update(): void
         throw new InvalidArgumentException($conflict);
     }
 
-    global $pdo;
-    $pdo->beginTransaction();
+    DB::connection()->beginTransaction();
     try {
         if (isset($result->password)) {
-            executeQuery('UPDATE users SET password = ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?', [password_hash($result->password, PASSWORD_DEFAULT), $id]);
+            DB::query('UPDATE users SET password = ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?', [password_hash($result->password, PASSWORD_DEFAULT), $id]);
         }
-        executeQuery('UPDATE users SET email = ?, role = ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?', [$result->email, $result->role === 'Admin' ? 'admin' : 'user', $id]);
+        DB::query('UPDATE users SET email = ?, role = ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?', [$result->email, $result->role === 'Admin' ? 'admin' : 'user', $id]);
         if ($existingProfile) {
             $profileId = (int) $existingProfile['profile_id'];
-            executeQuery(
+            DB::query(
                 'UPDATE user_profiles SET name = ?, phone = ?, campus = ?, student_number = ?, subdistrict = ?, district = ?, updated_at = CURRENT_TIMESTAMP WHERE profile_id = ?',
                 [$profile['name'], $profile['phone'], $profile['campus'], $profile['student_number'], $profile['subdistrict'], $profile['district'], $profileId]
             );
         } else {
-            $profileRow = fetch(executeQuery(
+            $profileRow = DB::fetch(DB::query(
                 'INSERT INTO user_profiles (user_id, name, phone, campus, student_number, subdistrict, district) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING profile_id',
                 [$id, $profile['name'], $profile['phone'], $profile['campus'], $profile['student_number'], $profile['subdistrict'], $profile['district']]
             ));
@@ -192,12 +190,12 @@ function update(): void
 
         if ($result->role === 'Mahasiswa') {
             $reason = is_string($_POST['reason'] ?? null) ? trim($_POST['reason']) : '';
-            executeQuery('UPDATE users SET account_status = ?, notes = ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?', [$result->status, $result->status === 'Aktif' ? null : $reason, $id]);
+            DB::query('UPDATE users SET account_status = ?, notes = ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?', [$result->status, $result->status === 'Aktif' ? null : $reason, $id]);
         }
-        $pdo->commit();
+        DB::connection()->commit();
     } catch (Throwable $error) {
-        if ($pdo->inTransaction()) {
-            $pdo->rollBack();
+        if (DB::connection()->inTransaction()) {
+            DB::connection()->rollBack();
         }
         throw $error;
     }
@@ -210,7 +208,7 @@ function delete(): void
     if ($session !== null && (int) ($session['user_id'] ?? 0) === $id) {
         throw new InvalidArgumentException('Anda tidak dapat menghapus akun Anda sendiri.');
     }
-    $stmt = executeQuery('DELETE FROM users WHERE user_id = ?', [$id]);
+    $stmt = DB::query('DELETE FROM users WHERE user_id = ?', [$id]);
     if ($stmt->rowCount() === 0) {
         throw new InvalidArgumentException('Pengguna tidak ditemukan.');
     }

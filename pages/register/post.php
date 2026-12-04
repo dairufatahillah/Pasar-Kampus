@@ -29,7 +29,7 @@ function process(): void
     
     $result = (object) $validation->validated();
 
-    $existingUser = executeQuery(
+    $existingUser = DB::query(
         'SELECT user_id FROM users WHERE email = :email',
         ["email" => $result->email],
         'fetch'
@@ -39,7 +39,7 @@ function process(): void
         return;
     }
 
-    executeQuery(
+    DB::query(
         "INSERT INTO users (email, password, role) VALUES (:email, :password, 'user') RETURNING user_id",
         ["email" => $result->email, "password" => password_hash($result->password, PASSWORD_DEFAULT)],
         "fetch"

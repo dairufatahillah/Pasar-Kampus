@@ -61,7 +61,7 @@ if ($end !== null) {
     $params[] = date('Y-m-d', strtotime($end . ' +1 day'));
 }
 
-$totalRow = fetch(executeQuery('SELECT COUNT(*) AS total FROM v_purchase_history WHERE ' . $where, $params));
+$totalRow = DB::fetch(DB::query('SELECT COUNT(*) AS total FROM v_purchase_history WHERE ' . $where, $params));
 $total = (int) ($totalRow['total'] ?? 0);
 $totalPages = max(1, (int) ceil($total / $perPage));
 
@@ -93,7 +93,7 @@ if ($page > $totalPages) {
 
 // Row order (pickup, appointment, then finished/cancelled) is defined by
 // v_purchase_history, so both order pages agree without repeating it.
-$items = fetchAll(executeQuery(
+$items = DB::fetchAll(DB::query(
     'SELECT * FROM v_purchase_history WHERE ' . $where
     . ' LIMIT CAST(? AS integer) OFFSET CAST(? AS integer)',
     array_merge($params, [$perPage, ($page - 1) * $perPage])

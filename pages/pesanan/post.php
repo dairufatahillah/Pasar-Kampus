@@ -24,7 +24,7 @@ function db_message(PDOException $error): string
 /** The purchase row, once the actor is proven to be one of its two parties. */
 function purchase_for_actor(int $purchaseId, int $actorId): array
 {
-    $purchase = fetch(executeQuery(
+    $purchase = DB::fetch(DB::query(
         'SELECT * FROM v_purchase_history WHERE purchase_id = ?',
         [$purchaseId]
     ));
@@ -98,7 +98,7 @@ function save_meeting(): void
     $purchaseId = (int) $result->purchase_id;
     purchase_for_actor($purchaseId, $userId);
 
-    executeQuery('SELECT set_meeting_point(?, ?, ?, ?)', [
+    DB::query('SELECT set_meeting_point(?, ?, ?, ?)', [
         $purchaseId,
         $userId,
         (float) $result->meeting_lat,
@@ -108,7 +108,7 @@ function save_meeting(): void
 
 function save_invoice(): void
 {
-    global $userId, $pdo;
+    global $userId;
 
     // `required` rejects the string "0", so presence is checked by hand and the
     // rules only assert the type. Change is always derived server-side.
@@ -153,14 +153,14 @@ function save_invoice(): void
 
     $proof = store_proof($_FILES['proof'] ?? [], $purchaseId);
 
-    $pdo->beginTransaction();
+    DB::connection()->beginTransaction();
     try {
-        $attachment = fetch(executeQuery(
+        $attachment = DB::fetch(DB::query(
             'INSERT INTO attachments (product_id, report_id, attachment_type, file_path, file_name, file_type, file_size)
              VALUES (NULL, NULL, 3, ?, ?, ?, ?) RETURNING attachment_id',
             [$proof['url'], $proof['name'], $proof['mime'], $proof['size']]
         ));
-        executeQuery('SELECT create_invoice(?, ?, ?, ?, ?, ?)', [
+        DB::query('SELECT create_invoice(?, ?, ?, ?, ?, ?)', [
             $purchaseId,
             $userId,
             (int) $attachment['attachment_id'],
@@ -168,9 +168,9 @@ function save_invoice(): void
             $change,
             $method,
         ]);
-        $pdo->commit();
+        DB::connection()->commit();
     } catch (Throwable $error) {
-        $pdo->rollBack();
+        DB::connection()->rollBack();
         Local::delete('invoice/' . $proof['name']);
         throw $error;
     }
@@ -193,7 +193,7 @@ function cancel_transaction(): void
     $purchaseId = (int) $result->purchase_id;
     purchase_for_actor($purchaseId, $userId);
 
-    executeQuery('SELECT cancel_purchase(?, ?, ?)', [
+    DB::query('SELECT cancel_purchase(?, ?, ?)', [
         $purchaseId,
         $userId,
         trim((string) $result->reason),

@@ -12,7 +12,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
 
 function assert_unique_name(string $name, int $ignoreId = 0): void
 {
-    $exists = fetch(executeQuery(
+    $exists = DB::fetch(DB::query(
         'SELECT 1 FROM campuses WHERE LOWER(campus_name) = LOWER(?) AND campus_id <> ? LIMIT 1',
         [$name, $ignoreId]
     ));
@@ -39,7 +39,7 @@ function create(): void
 
     assert_unique_name($name);
 
-    executeQuery('INSERT INTO campuses (campus_name) VALUES (?)', [$name]);
+    DB::query('INSERT INTO campuses (campus_name) VALUES (?)', [$name]);
 }
 
 function update(): void
@@ -61,7 +61,7 @@ function update(): void
         throw new InvalidArgumentException('Nama kampus wajib diisi.');
     }
 
-    $current = fetch(executeQuery('SELECT campus_name FROM campuses WHERE campus_id = ?', [$id]));
+    $current = DB::fetch(DB::query('SELECT campus_name FROM campuses WHERE campus_id = ?', [$id]));
 
     if (!is_array($current)) {
         throw new InvalidArgumentException('Kampus tidak ditemukan.');
@@ -71,20 +71,19 @@ function update(): void
 
     $oldName = (string) $current['campus_name'];
 
-    global $pdo;
-    $pdo->beginTransaction();
+    DB::connection()->beginTransaction();
 
     try {
-        executeQuery('UPDATE campuses SET campus_name = ?, updated_at = CURRENT_TIMESTAMP WHERE campus_id = ?', [$name, $id]);
+        DB::query('UPDATE campuses SET campus_name = ?, updated_at = CURRENT_TIMESTAMP WHERE campus_id = ?', [$name, $id]);
 
         if ($oldName !== $name) {
-            executeQuery('UPDATE user_profiles SET campus = ?, updated_at = CURRENT_TIMESTAMP WHERE campus = ?', [$name, $oldName]);
+            DB::query('UPDATE user_profiles SET campus = ?, updated_at = CURRENT_TIMESTAMP WHERE campus = ?', [$name, $oldName]);
         }
 
-        $pdo->commit();
+        DB::connection()->commit();
     } catch (Throwable $error) {
-        if ($pdo->inTransaction()) {
-            $pdo->rollBack();
+        if (DB::connection()->inTransaction()) {
+            DB::connection()->rollBack();
         }
         throw $error;
     }
@@ -94,17 +93,17 @@ function delete(): void
 {
     $id = (int) ($_POST['id'] ?? 0);
 
-    $campus = fetch(executeQuery('SELECT campus_name FROM campuses WHERE campus_id = ?', [$id]));
+    $campus = DB::fetch(DB::query('SELECT campus_name FROM campuses WHERE campus_id = ?', [$id]));
 
     if (!is_array($campus)) {
         throw new InvalidArgumentException('Kampus tidak ditemukan.');
     }
 
-    if ((int) fetch(executeQuery('SELECT COUNT(*) AS total FROM user_profiles WHERE campus = ?', [$campus['campus_name']]))['total'] > 0) {
+    if ((int) DB::fetch(DB::query('SELECT COUNT(*) AS total FROM user_profiles WHERE campus = ?', [$campus['campus_name']]))['total'] > 0) {
         throw new InvalidArgumentException('Kampus tidak dapat dihapus karena masih digunakan oleh pengguna.');
     }
 
-    executeQuery('DELETE FROM campuses WHERE campus_id = ?', [$id]);
+    DB::query('DELETE FROM campuses WHERE campus_id = ?', [$id]);
 }
 
 function handle(): void

@@ -59,7 +59,7 @@ class Session
 		$userId = (int) $session['user_id'];
 
 		if (!isset($profiled[$userId])) {
-			$profiled[$userId] = fetch(executeQuery(
+			$profiled[$userId] = DB::fetch(DB::query(
 				'SELECT 1 FROM user_profiles WHERE user_id = ? LIMIT 1',
 				[$userId]
 			)) !== false;

@@ -1,15 +1,15 @@
 <?php
 Session::role_include('admin');
 
-$stats = executeQuery('SELECT * FROM v_admin_stats', [], 'fetch');
+$stats = DB::query('SELECT * FROM v_admin_stats', [], 'fetch');
 $stats = array_map('intval', $stats);
 
-$campuses = executeQuery('SELECT campus, total FROM v_admin_campus_distribution', [], 'fetchAll');
+$campuses = DB::query('SELECT campus, total FROM v_admin_campus_distribution', [], 'fetchAll');
 $campusColors = ['#1D356D', '#2563EB', '#0F766E', '#D97706', '#7C3AED', '#B91C1C', '#475569'];
 $campusChartColors = array_map(static fn(int $index): string => $campusColors[$index % count($campusColors)], array_keys($campuses));
 $campusTotal = array_sum(array_map(static fn(array $campus): int => (int) $campus['total'], $campuses));
 
-$activity = executeQuery(
+$activity = DB::query(
     'SELECT label, detail, happened_at FROM v_admin_activity
      ORDER BY happened_at DESC NULLS LAST
      LIMIT 8',

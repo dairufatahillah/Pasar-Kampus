@@ -48,7 +48,7 @@ function store_image(array $file, int $userId, int $type, string $label): array
 
 function insert_attachment(int $productId, array $image): void
 {
-    executeQuery(
+    DB::query(
         'INSERT INTO attachments (product_id, report_id, attachment_type, file_path, file_name, file_type, file_size, created_at, updated_at)
          VALUES (?, NULL, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)',
         [$productId, $image['type'], $image['url'], $image['name'], $image['mime'], $image['size']]
@@ -58,14 +58,14 @@ function insert_attachment(int $productId, array $image): void
 function sync_tags(int $productId, array $tags): void
 {
     foreach ($tags as $name) {
-        $existing = fetch(executeQuery('SELECT id_tag FROM tags WHERE name_tag ILIKE ? LIMIT 1', [$name]));
+        $existing = DB::fetch(DB::query('SELECT id_tag FROM tags WHERE name_tag ILIKE ? LIMIT 1', [$name]));
         if ($existing) {
             $tagId = (int) $existing['id_tag'];
         } else {
-            $inserted = fetch(executeQuery('INSERT INTO tags (name_tag) VALUES (?) RETURNING id_tag', [$name]));
+            $inserted = DB::fetch(DB::query('INSERT INTO tags (name_tag) VALUES (?) RETURNING id_tag', [$name]));
             $tagId = (int) $inserted['id_tag'];
         }
-        executeQuery(
+        DB::query(
             'INSERT INTO products_tags (products_tagsid_tag, productsproduct_id) VALUES (?, ?) ON CONFLICT DO NOTHING',
             [$tagId, $productId]
         );
@@ -98,9 +98,9 @@ function parse_tags(mixed $raw): array
 
 function create(): string
 {
-    global $userId, $pdo;
+    global $userId;
 
-    $userProfile = fetch(executeQuery(
+    $userProfile = DB::fetch(DB::query(
         "SELECT district, subdistrict FROM user_profiles WHERE user_id = ? ORDER BY profile_id DESC LIMIT 1",
         [$userId]
     ));
@@ -149,7 +149,7 @@ function create(): string
     }
 
     $categoryId = 0;
-    foreach (fetchAll(executeQuery('SELECT categories_id, category_name FROM categories')) as $category) {
+    foreach (DB::fetchAll(DB::query('SELECT categories_id, category_name FROM categories')) as $category) {
         if (strcasecmp((string) $category['category_name'], $data['kategori']) === 0) {
             $categoryId = (int) $category['categories_id'];
             break;
@@ -191,8 +191,8 @@ function create(): string
             }
         }
 
-        $pdo->beginTransaction();
-        $product = fetch(executeQuery(
+        DB::connection()->beginTransaction();
+        $product = DB::fetch(DB::query(
             "INSERT INTO products (user_id, category_id, item_name, description, price, original_price, condition, status, delivery_methods, created_at, updated_at)
              VALUES (?, ?, ?, ?, ?, ?, ?, 'Tersedia', 'COD Kampus', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
              RETURNING product_id",
@@ -208,10 +208,10 @@ function create(): string
         }
         sync_tags($productId, parse_tags($_POST['tags'] ?? []));
 
-        $pdo->commit();
+        DB::connection()->commit();
     } catch (Throwable $error) {
-        if ($pdo->inTransaction()) {
-            $pdo->rollBack();
+        if (DB::connection()->inTransaction()) {
+            DB::connection()->rollBack();
         }
         foreach ($stored as $relative) {
             if (Local::check($relative)) {
