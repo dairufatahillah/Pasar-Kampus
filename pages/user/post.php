@@ -39,8 +39,16 @@ final class MaxLength implements CustomRule
 
 function avatar_upload_path(string $filePath): ?string
 {
-    $uploadPrefix = rtrim(BASEURL, '/') . '/public/uploads/';
-    return str_starts_with($filePath, $uploadPrefix) ? substr($filePath, strlen($uploadPrefix)) : null;
+    $prefix = rtrim(BASEURL, '/') . '/public/uploads/';
+    if (str_starts_with($filePath, $prefix)) {
+        return substr($filePath, strlen($prefix));
+    }
+    if (preg_match('~^[a-z][a-z0-9+.-]*://~i', $filePath) === 1 || str_starts_with($filePath, '//')) {
+        return null;
+    }
+    $relative = ltrim($filePath, '/');
+
+    return $relative === '' ? null : $relative;
 }
 
 function update_profile(): string
@@ -203,7 +211,7 @@ function update_avatar(): string
     try {
         $attachment = DB::fetch(DB::query(
             'INSERT INTO attachments (product_id, report_id, attachment_type, file_path, file_name, file_type, file_size) VALUES (NULL, NULL, 0, ?, ?, ?, ?) RETURNING attachment_id',
-            [upload($newPath), $fileName, $mime, (int) $avatarFile['size']]
+            [$newPath, $fileName, $mime, (int) $avatarFile['size']]
         ));
         DB::query(
             'UPDATE user_profiles SET attachment_id = ?, updated_at = CURRENT_TIMESTAMP WHERE profile_id = ?',

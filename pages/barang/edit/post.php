@@ -38,7 +38,6 @@ function store_image(array $file, int $userId, int $type, string $label): array
 
     return [
         'type' => $type,
-        'url' => upload('products/' . $name),
         'relative' => 'products/' . $name,
         'name' => $name,
         'mime' => $mime,
@@ -51,7 +50,7 @@ function insert_attachment(int $productId, array $image): void
     DB::query(
         'INSERT INTO attachments (product_id, report_id, attachment_type, file_path, file_name, file_type, file_size, created_at, updated_at)
          VALUES (?, NULL, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)',
-        [$productId, $image['type'], $image['url'], $image['name'], $image['mime'], $image['size']]
+        [$productId, $image['type'], $image['relative'], $image['name'], $image['mime'], $image['size']]
     );
 }
 
@@ -99,12 +98,19 @@ function parse_tags(mixed $raw): array
     return array_values(array_unique($tags));
 }
 
-/** Turns a stored upload() URL back into a path relative to the upload root. */
+/** Turns a stored attachment path or legacy upload() URL into a path relative to the upload root. */
 function upload_path(string $filePath): ?string
 {
     $prefix = rtrim(BASEURL, '/') . '/public/uploads/';
+    if (str_starts_with($filePath, $prefix)) {
+        return substr($filePath, strlen($prefix));
+    }
+    if (preg_match('~^[a-z][a-z0-9+.-]*://~i', $filePath) === 1 || str_starts_with($filePath, '//')) {
+        return null;
+    }
+    $relative = ltrim($filePath, '/');
 
-    return str_starts_with($filePath, $prefix) ? substr($filePath, strlen($prefix)) : null;
+    return $relative === '' ? null : $relative;
 }
 
 function update(): string

@@ -61,7 +61,7 @@ function store_proof(array $file, int $purchaseId): array
     }
 
     return [
-        'url' => upload('invoice/' . $name),
+        'relative' => 'invoice/' . $name,
         'name' => $name,
         'mime' => $mime,
         'size' => (int) ($file['size'] ?? 0),
@@ -158,7 +158,7 @@ function save_invoice(): void
         $attachment = DB::fetch(DB::query(
             'INSERT INTO attachments (product_id, report_id, attachment_type, file_path, file_name, file_type, file_size)
              VALUES (NULL, NULL, 3, ?, ?, ?, ?) RETURNING attachment_id',
-            [$proof['url'], $proof['name'], $proof['mime'], $proof['size']]
+            [$proof['relative'], $proof['name'], $proof['mime'], $proof['size']]
         ));
         DB::query('SELECT create_invoice(?, ?, ?, ?, ?, ?)', [
             $purchaseId,

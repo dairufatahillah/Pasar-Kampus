@@ -52,10 +52,10 @@ if ($isLoggedIn) {
         $profileName = trim((string) ($headerUser['name'] ?? '')) ?: $profileName;
         $profileEmail = trim((string) ($headerUser['email'] ?? '')) ?: $profileEmail;
 
-        // Relative avatar rows live under public/uploads; upload() builds the URL.
+        // Stored avatar paths are relative; absolute legacy rows pass through.
         $avatarPath = trim((string) ($headerUser['avatar_path'] ?? ''));
         if ($avatarPath !== '') {
-            $avatarUrl = preg_match('~^(https?:)?//|^/~', $avatarPath) === 1 ? $avatarPath : upload($avatarPath);
+            $avatarUrl = Local::resolve($avatarPath);
         }
     }
 }

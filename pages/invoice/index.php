@@ -103,7 +103,7 @@ $invoicedAt = format_tanggal((string) $invoice['invoiced_at']) . ' | ' . date('H
             <section class="card rounded-3 mb-4" aria-labelledby="invoiceProofTitle">
                 <div class="card-body p-4">
                     <h2 class="h5 fw-bold text-primary mb-3" id="invoiceProofTitle">Bukti Pembayaran</h2>
-                    <img class="pk-proof-img" src="<?= esc((string) $invoice['proof_path']) ?>" alt="Bukti pembayaran transaksi <?= esc($transactionCode) ?>" width="900" height="600" loading="lazy">
+                    <img class="pk-proof-img" src="<?= esc(Local::resolve((string) $invoice['proof_path'])) ?>" alt="Bukti pembayaran transaksi <?= esc($transactionCode) ?>" width="900" height="600" loading="lazy">
                 </div>
             </section>
 

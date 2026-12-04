@@ -7,6 +7,8 @@ interface Storage
 	public static function check(string $dir_file): bool;
 
 	public static function delete(string $dir_file): bool;
+
+	public static function resolve(string $dir_file): string;
 }
 
 class Local implements Storage
@@ -71,5 +73,15 @@ class Local implements Storage
 		}
 
 		return unlink($base . '/' . ltrim($dir_file, '/'));
+	}
+
+	/** Turns a stored relative path into a public URL; absolute values pass through. */
+	public static function resolve(string $dir_file): string
+	{
+		if ($dir_file === '' || preg_match('~^(https?:)?//|^/~', $dir_file) === 1) {
+			return $dir_file;
+		}
+
+		return upload($dir_file);
 	}
 }

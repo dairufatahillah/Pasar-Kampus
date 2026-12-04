@@ -227,7 +227,7 @@ $badge = [
                         <?php
                         $state = (string) $item['state'];
                         $buyerAvatar = trim((string) ($item['buyer_avatar'] ?? ''));
-                        $buyerAvatar = $buyerAvatar !== '' ? $buyerAvatar : asset('img/profile-placeholder.webp');
+                        $buyerAvatar = $buyerAvatar !== '' ? Local::resolve($buyerAvatar) : asset('img/profile-placeholder.webp');
                         ?>
                         <article class="<?= esc($cardClass[$state]) ?>" data-offer-card
                             data-offer-id="<?= (int) $item['offer_id'] ?>"
@@ -242,7 +242,7 @@ $badge = [
                                     </span>
                                     <i data-lucide="arrow-big-right-dash" class="pk-thumb-pair__arrow" aria-hidden="true"></i>
                                     <span class="pk-thumb-pair__product border-secondary">
-                                        <img src="<?= esc((string) $item['thumbnail']) ?>"
+                                        <img src="<?= esc(Local::resolve((string) $item['thumbnail'])) ?>"
                                             alt="<?= esc((string) $item['product_title']) ?>" width="56" height="56" loading="lazy"
                                             class="<?= $state === 'ditutup' ? 'opacity-75' : '' ?>">
                                     </span>

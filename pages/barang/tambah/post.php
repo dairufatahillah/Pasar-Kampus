@@ -38,7 +38,6 @@ function store_image(array $file, int $userId, int $type, string $label): array
 
     return [
         'type' => $type,
-        'url' => upload('products/' . $name),
         'relative' => 'products/' . $name,
         'name' => $name,
         'mime' => $mime,
@@ -51,7 +50,7 @@ function insert_attachment(int $productId, array $image): void
     DB::query(
         'INSERT INTO attachments (product_id, report_id, attachment_type, file_path, file_name, file_type, file_size, created_at, updated_at)
          VALUES (?, NULL, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)',
-        [$productId, $image['type'], $image['url'], $image['name'], $image['mime'], $image['size']]
+        [$productId, $image['type'], $image['relative'], $image['name'], $image['mime'], $image['size']]
     );
 }
 

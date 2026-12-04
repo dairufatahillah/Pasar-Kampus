@@ -35,7 +35,7 @@ $selectedCondition = (string) ($formValues['kondisi'] ?? 'Sangat Bagus');
 							Maksimal 5MB per foto <br /> 
 							<code class="d-block">(JPG, PNG, WEBP, GIF)</code>
 						</span>
-						<img class="position-absolute top-0 start-0 w-100 h-100 object-fit-cover<?= $coverImage !== '' ? '' : ' d-none' ?>" data-preview alt=""<?= $coverImage !== '' ? ' src="' . esc($coverImage) . '"' : '' ?>>
+						<img class="position-absolute top-0 start-0 w-100 h-100 object-fit-cover<?= $coverImage !== '' ? '' : ' d-none' ?>" data-preview alt=""<?= $coverImage !== '' ? ' src="' . esc(Local::resolve($coverImage)) . '"' : '' ?>>
 					</button>
 					<input type="file" id="imgCover" name="imgCover" accept="image/*" class="d-none" data-preview-input="imgCover">
 					<div class="row row-cols-5 g-2">
@@ -44,7 +44,7 @@ $selectedCondition = (string) ($formValues['kondisi'] ?? 'Sangat Bagus');
 							<div class="col">
 								<button type="button" class="ratio ratio-1x1 border rounded-2 pk-border-dashed bg-body-tertiary overflow-hidden position-relative pk-drop-slot" data-file-target="imgThumb<?= $i ?>">
 									<span class="d-flex align-items-center justify-content-center text-body-secondary small<?= $thumbImage !== '' ? ' d-none' : '' ?>" data-placeholder>+<?= $i ?></span>
-									<img class="position-absolute top-0 start-0 w-100 h-100 object-fit-cover<?= $thumbImage !== '' ? '' : ' d-none' ?>" data-preview alt=""<?= $thumbImage !== '' ? ' src="' . esc($thumbImage) . '"' : '' ?>>
+									<img class="position-absolute top-0 start-0 w-100 h-100 object-fit-cover<?= $thumbImage !== '' ? '' : ' d-none' ?>" data-preview alt=""<?= $thumbImage !== '' ? ' src="' . esc(Local::resolve($thumbImage)) . '"' : '' ?>>
 								</button>
 								<input type="file" id="imgThumb<?= $i ?>" name="imgThumb<?= $i ?>" accept="image/*" class="d-none" data-preview-input="imgThumb<?= $i ?>">
 							</div>

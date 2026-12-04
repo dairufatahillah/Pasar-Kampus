@@ -265,7 +265,7 @@ $buttonMap = [
                         <article class="<?= esc($cardMap[$itemStatus]) ?>">
                             <div class="card-body d-flex flex-wrap flex-sm-nowrap align-items-center gap-3 p-3">
                                 <span class="pk-thumb-pair__product border-secondary">
-                                    <img src="<?= esc((string) $item['thumbnail']) ?>" alt="<?= esc((string) $item['product_title']) ?>"
+                                    <img src="<?= esc(Local::resolve((string) $item['thumbnail'])) ?>" alt="<?= esc((string) $item['product_title']) ?>"
                                         width="56" height="56" loading="lazy"
                                         class="<?= $muted ? 'opacity-75' : '' ?>">
                                 </span>

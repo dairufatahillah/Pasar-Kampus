@@ -263,7 +263,7 @@ $actionMap = [
                         $badge = $badgeMap[$itemStatus];
                         $cancelled = $itemStatus === 'cancelled';
                         $buyerAvatar = trim((string) ($item['buyer_avatar'] ?? ''));
-                        $buyerAvatar = $buyerAvatar !== '' ? $buyerAvatar : asset('img/profile-placeholder.webp');
+                        $buyerAvatar = $buyerAvatar !== '' ? Local::resolve($buyerAvatar) : asset('img/profile-placeholder.webp');
                         ?>
                         <article class="<?= esc($cardMap[$itemStatus] ?? 'card rounded-3') ?>">
                             <div class="card-body d-flex flex-wrap flex-sm-nowrap align-items-center gap-3 p-3">
@@ -273,7 +273,7 @@ $actionMap = [
                                     </span>
                                     <i data-lucide="arrow-big-right-dash" class="pk-thumb-pair__arrow" aria-hidden="true"></i>
                                     <span class="pk-thumb-pair__product border-secondary">
-                                        <img src="<?= esc((string) $item['thumbnail']) ?>" alt="<?= esc((string) $item['product_title']) ?>"
+                                        <img src="<?= esc(Local::resolve((string) $item['thumbnail'])) ?>" alt="<?= esc((string) $item['product_title']) ?>"
                                             width="56" height="56" loading="lazy"
                                             class="<?= $cancelled ? 'opacity-75' : '' ?>">
                                     </span>

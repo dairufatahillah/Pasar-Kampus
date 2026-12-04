@@ -14,8 +14,15 @@ $userId = (int) ($session['user_id'] ?? 0);
 function upload_path(string $filePath): ?string
 {
     $prefix = rtrim(BASEURL, '/') . '/public/uploads/';
+    if (str_starts_with($filePath, $prefix)) {
+        return substr($filePath, strlen($prefix));
+    }
+    if (preg_match('~^[a-z][a-z0-9+.-]*://~i', $filePath) === 1 || str_starts_with($filePath, '//')) {
+        return null;
+    }
+    $relative = ltrim($filePath, '/');
 
-    return str_starts_with($filePath, $prefix) ? substr($filePath, strlen($prefix)) : null;
+    return $relative === '' ? null : $relative;
 }
 
 function hapus(): string

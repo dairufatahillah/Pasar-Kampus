@@ -40,7 +40,7 @@ function single(): ?array
     if (!$report) {
         return null;
     }
-    $report['bukti'] = json_decode((string) $report['bukti'], true) ?: [];
+    $report['bukti'] = array_map([Local::class, 'resolve'], json_decode((string) $report['bukti'], true) ?: []);
     return $report;
 }
 

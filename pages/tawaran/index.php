@@ -233,7 +233,7 @@ $badge = [
                             data-seller="<?= esc((string) $item['seller_name']) ?>">
                             <div class="card-body d-flex flex-wrap flex-sm-nowrap align-items-center gap-3 p-3">
                                 <span class="pk-thumb-pair__product border-secondary">
-                                    <img src="<?= esc((string) $item['thumbnail']) ?>"
+                                    <img src="<?= esc(Local::resolve((string) $item['thumbnail'])) ?>"
                                         alt="<?= esc((string) $item['product_title']) ?>" width="56" height="56" loading="lazy"
                                         class="<?= $state === 'ditutup' ? 'opacity-75' : '' ?>">
                                 </span>

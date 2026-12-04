@@ -56,7 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'submi
                 continue;
             }
 
-            $storedPath = upload($uploadTarget . '/' . $cleanName);
+            $storedPath = $uploadTarget . '/' . $cleanName;
             DB::query(
                 "INSERT INTO attachments (report_id, product_id, attachment_type, file_path, file_name, created_at, updated_at)
                  VALUES (?, ?, 1, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)",
