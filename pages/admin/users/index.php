@@ -1,11 +1,11 @@
 <?php
-role_include('admin');
+Session::role_include('admin');
 $userPreferenceCategories = executeQuery(
     'SELECT categories_id AS id, category_name AS name FROM categories ORDER BY category_name ASC',
     [],
     'fetchAll'
 );
-$session = get_session();
+$session = Session::get();
 ?>
 <?php Component::flush(); ?>
     <button type="button" class="btn-admin-primary admin-user-add" onclick="openAddUserModal()">

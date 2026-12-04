@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-$session = get_session();
+$session = Session::get();
 
 $getString = static function (string $key): string {
     $value = $_GET[$key] ?? '';

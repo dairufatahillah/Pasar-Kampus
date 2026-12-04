@@ -8,7 +8,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
     redirect('/barang', 303);
 }
 
-$session = session_include('/login');
+$session = Session::is_auth('/login');
 $userId = (int) ($session['user_id'] ?? 0);
 
 /** Returns [] when no file was sent; throws on any other upload problem. */

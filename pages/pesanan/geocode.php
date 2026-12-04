@@ -9,7 +9,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
 
 // The onboarding page fetches its area polygon from here; it must not be
 // redirected to /my, or the map would receive an HTML page instead of JSON.
-if (!is_array(get_session(false))) {
+if (!is_array(Session::get(false))) {
     response_json(['error' => 'Sesi berakhir. Muat ulang halaman.'], 401);
 }
 

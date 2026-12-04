@@ -2,7 +2,7 @@
 
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'submit-report') {
-    $session = get_session();
+    $session = Session::get();
     $userId = $session['user_id'] ?? null;
     if ($userId === null) {
         $guestUser = fetch(executeQuery("SELECT user_id FROM users WHERE role = 'user' ORDER BY user_id ASC LIMIT 1"));

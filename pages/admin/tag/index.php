@@ -1,5 +1,5 @@
 <?php
-role_include('admin');
+Session::role_include('admin');
 ?>
 
 <?php Component::flush(); ?>

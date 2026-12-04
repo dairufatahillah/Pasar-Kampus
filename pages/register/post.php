@@ -9,7 +9,7 @@ function register_target(): string
     return redirect_target($_POST['redirect'] ?? '');
 }
 
-$session = get_session();
+$session = Session::get();
 if (isset($session['user_id'])) {
     $target = register_target();
     redirect(($session['role'] ?? '') === 'admin' ? '/admin' : ($target !== '' ? $target : '/'), 302);

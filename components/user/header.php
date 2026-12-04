@@ -25,7 +25,7 @@ $description = trim($description) !== '' ? trim($description) : 'Temukan barang 
 $canonicalUrl = rtrim(BASEURL, '/') . current_request_path();
 $shareImage = asset('img/cart-transparent.png');
 
-$session = get_session();
+$session = Session::get();
 $isLoggedIn = isset($session['user_id']);
 $isAdmin = $isLoggedIn && ($session['role'] ?? '') === 'admin';
 $searchQuery = is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '';
@@ -231,7 +231,7 @@ $accountItems = $isAdmin
                         </div>
                     </div>
                 <?php else: ?>
-                    <a href="<?= esc(route(login_redirect_url())) ?>" class="btn btn-light fw-semibold">Masuk</a>
+                    <a href="<?= esc(route(Session::auth_redirect())) ?>" class="btn btn-light fw-semibold">Masuk</a>
                 <?php endif; ?>
             </div>
         </div>

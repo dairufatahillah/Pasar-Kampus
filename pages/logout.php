@@ -1,3 +1,3 @@
 <?php
-destroy_session();
+Session::destroy();
 redirect('/login', 303);

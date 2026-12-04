@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Azolee\Validator\Validator;
 
-role_include('admin');
+Session::role_include('admin');
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
     redirect('/admin/users', 303);
@@ -206,7 +206,7 @@ function update(): void
 function delete(): void
 {
     $id = (int) ($_POST['id'] ?? 0);
-    $session = get_session();
+    $session = Session::get();
     if ($session !== null && (int) ($session['user_id'] ?? 0) === $id) {
         throw new InvalidArgumentException('Anda tidak dapat menghapus akun Anda sendiri.');
     }

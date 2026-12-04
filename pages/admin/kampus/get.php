@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-role_include('admin');
+Session::role_include('admin');
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
     redirect('/admin/kampus', 303);

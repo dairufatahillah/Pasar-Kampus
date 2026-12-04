@@ -1,6 +1,6 @@
 <?php
 
-session_include('/login');
+Session::is_auth('/login');
 
 $categories = fetchColumn(executeQuery('SELECT category_name FROM categories ORDER BY category_name ASC'));
 

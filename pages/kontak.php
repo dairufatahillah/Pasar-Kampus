@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-$session = get_session();
+$session = Session::get();
 $userId = (int) ($session['user_id'] ?? 0);
 $defaultName = '';
 $defaultEmail = (string) ($session['email'] ?? '');

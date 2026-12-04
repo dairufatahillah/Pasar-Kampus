@@ -1,5 +1,5 @@
 <?php
-$session = session_include('/login');
+$session = Session::is_auth('/login');
 
 if (($session['role'] ?? '') === 'admin') {
     redirect('/admin', 302);

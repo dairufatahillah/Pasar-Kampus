@@ -1,6 +1,6 @@
 <?php
 
-$session = session_include('/login');
+$session = Session::is_auth('/login');
 $userId = (int) ($session['user_id'] ?? 0);
 
 // GET-driven filtering over the seller's own listings: same shape as the catalog page.

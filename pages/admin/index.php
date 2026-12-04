@@ -1,5 +1,5 @@
 <?php
-role_include('admin');
+Session::role_include('admin');
 
 $stats = executeQuery('SELECT * FROM v_admin_stats', [], 'fetch');
 $stats = array_map('intval', $stats);

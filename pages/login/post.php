@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Azolee\Validator\Validator;
 
-$session = get_session();
+$session = Session::get();
 if (isset($session['user_id'])) {
     redirect(($session['role'] ?? '') === 'admin' ? '/admin' : '/', 302);
 }
@@ -83,7 +83,7 @@ function process(): void
     }
 
     unset($user['password']);
-    create_session($user);
+    Session::create($user);
     flash('success', 'Berhasil masuk!');
     redirect(login_success_url($user), 303);
 }

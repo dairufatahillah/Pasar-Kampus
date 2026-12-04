@@ -1,6 +1,6 @@
 <?php
 
-$session = session_include('/login');
+$session = Session::is_auth('/login');
 $userId = (int) ($session['user_id'] ?? 0);
 $purchaseId = (int) ($_GET['id'] ?? 0);
 

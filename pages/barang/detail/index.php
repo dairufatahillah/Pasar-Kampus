@@ -1,5 +1,5 @@
 <?php
-$session = get_session();
+$session = Session::get();
 $isLoggedIn = !empty($session);
 
 $productIdInput = $_GET['id'] ?? '';
@@ -190,12 +190,12 @@ $conditionByLabel = ['Bekas' => 1, 'Cukup' => 2, 'Baik' => 3, 'Sangat Bagus' => 
                         ?>
                         <div class="row g-2 mt-3">
                             <div class="col-12 col-sm-6 d-grid">
-                                <a class="btn btn-primary btn-lg d-inline-flex align-items-center justify-content-center gap-2" href="<?= esc(route(login_redirect_url('/login', $buyReturn))) ?>">
+                                <a class="btn btn-primary btn-lg d-inline-flex align-items-center justify-content-center gap-2" href="<?= esc(route(Session::auth_redirect('/login', $buyReturn))) ?>">
                                     <i data-lucide="shopping-bag" class="pk-icon" aria-hidden="true"></i><span>Beli Sekarang</span>
                                 </a>
                             </div>
                             <div class="col-12 col-sm-6 d-grid">
-                                <a class="btn btn-lg pk-btn-nego d-inline-flex align-items-center justify-content-center gap-2" href="<?= esc(route(login_redirect_url('/login', $negoReturn))) ?>">
+                                <a class="btn btn-lg pk-btn-nego d-inline-flex align-items-center justify-content-center gap-2" href="<?= esc(route(Session::auth_redirect('/login', $negoReturn))) ?>">
                                     <i data-lucide="handshake" class="pk-icon" aria-hidden="true"></i><span>Nego</span>
                                 </a>
                             </div>

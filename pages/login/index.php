@@ -1,5 +1,5 @@
 <?php
-$session = get_session();
+$session = Session::get();
 $redirectTarget = redirect_target($_GET['redirect'] ?? '');
 
 if (isset($session['user_id'])) {

@@ -1,5 +1,5 @@
 <?php
-$session = get_session();
+$session = Session::get();
 $userId = (int) ($session['user_id'] ?? 0);
 
 $preferredRow = executeQuery('SELECT user_preferred_category_ids(?) AS ids', [$userId], 'fetch');

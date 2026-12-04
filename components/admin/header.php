@@ -6,7 +6,7 @@ $subtitle = $subtitle ?? "";
 $actionBtn = $actionBtn ?? null;
 // END OF COMPONENTS PROPS //
 
-$session = get_session();
+$session = Session::get();
 $username = trim((string) ($session['name'] ?? 'Administrator'));
 $email = trim((string) ($session['email'] ?? '-'));
 $username_alias = strtoupper(substr($username, 0, 1));

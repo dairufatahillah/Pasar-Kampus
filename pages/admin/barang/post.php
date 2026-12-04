@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Azolee\Validator\Validator;
 
-role_include('admin');
+Session::role_include('admin');
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
     redirect('/admin/barang', 303);
