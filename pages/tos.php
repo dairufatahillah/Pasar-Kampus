@@ -15,7 +15,7 @@ declare(strict_types=1);
     <?php Component::include('common/flasher'); ?>
 
     <?php Component::include("common/banner", [
-        "title" => "Syarat &amp; Ketentuan (Terms &amp; Services)",
+        "title" => "Syarat &amp; Ketentuan",
         "subtitle" => "Aturan dan pedoman resmi penggunaan layanan marketplace PasarKampus bagi seluruh civitas akademika mahasiswa"
     ]); ?>
 

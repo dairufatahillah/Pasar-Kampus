@@ -28,8 +28,8 @@ declare(strict_types=1);
                         <i data-lucide="shield" class="pk-icon pk-icon--lg flex-shrink-0" aria-hidden="true"></i>
                         <div>
                             <h2 class="h5 fw-bold mb-1">Pengingat Transaksi COD</h2>
-                            <p class="small text-white-50 mb-0">
-                                <em>"Pembayaran dilakukan langsung saat serah terima. Periksa barang sebelum membayar."</em> Seluruh transaksi pembayaran dan penyerahan dilakukan mandiri antar-mahasiswa secara tatap muka (hyper-local).
+                            <p class="small text-white mb-0">
+                                <em>Pembayaran dilakukan langsung saat <b>serah terima</b>. Periksa barang sebelum membayar.</em> Seluruh transaksi pembayaran dan penyerahan dilakukan mandiri antar-mahasiswa secara tatap muka (hyper-local).
                             </p>
                         </div>
                     </div>
