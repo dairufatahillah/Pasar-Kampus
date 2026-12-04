@@ -51,8 +51,8 @@ function hapus(): string
 
     foreach ($attachments as $attachment) {
         $relative = upload_path((string) $attachment['file_path']);
-        if ($relative !== null && Storage::check($relative)) {
-            Storage::delete($relative);
+        if ($relative !== null && Local::check($relative)) {
+            Local::delete($relative);
         }
     }
 

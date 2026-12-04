@@ -52,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'submi
             $ext = pathinfo((string)$origName, PATHINFO_EXTENSION);
             $cleanName = 'report_' . $reportId . '_' . bin2hex(random_bytes(6)) . ($ext ? '.' . strtolower($ext) : '.jpg');
 
-            if (!Storage::store($uploadTarget, ['error' => $errors[$idx], 'tmp_name' => $tmpNames[$idx]], $cleanName)) {
+            if (!Local::store($uploadTarget, ['error' => $errors[$idx], 'tmp_name' => $tmpNames[$idx]], $cleanName)) {
                 continue;
             }
 

@@ -56,7 +56,7 @@ function store_proof(array $file, int $purchaseId): array
     }
 
     $name = 'inv_' . $purchaseId . '_' . bin2hex(random_bytes(8)) . '.' . $mimes[$mime];
-    if (!Storage::store('invoice', $file, $name)) {
+    if (!Local::store('invoice', $file, $name)) {
         throw new InvalidArgumentException('Bukti bayar gagal disimpan.');
     }
 
@@ -171,7 +171,7 @@ function save_invoice(): void
         $pdo->commit();
     } catch (Throwable $error) {
         $pdo->rollBack();
-        Storage::delete('invoice/' . $proof['name']);
+        Local::delete('invoice/' . $proof['name']);
         throw $error;
     }
 }

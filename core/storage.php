@@ -1,6 +1,15 @@
 <?php
 
-class Storage
+interface Storage
+{
+	public static function store(string $target_dir, array $file, string $new_namefile): bool;
+
+	public static function check(string $dir_file): bool;
+
+	public static function delete(string $dir_file): bool;
+}
+
+class Local implements Storage
 {
 	/** Absolute root every stored file lives under; resolved on first use. */
 	private static ?string $upload_dir = null;

@@ -32,7 +32,7 @@ function store_image(array $file, int $userId, int $type, string $label): array
     }
 
     $name = 'prod_' . $userId . '_' . bin2hex(random_bytes(8)) . '.' . $mimes[$mime];
-    if (!Storage::store('products', $file, $name)) {
+    if (!Local::store('products', $file, $name)) {
         throw new RuntimeException('Foto ' . $label . ' gagal disimpan.');
     }
 
@@ -227,8 +227,8 @@ function update(): string
             $pdo->rollBack();
         }
         foreach ($stored as $relative) {
-            if (Storage::check($relative)) {
-                Storage::delete($relative);
+            if (Local::check($relative)) {
+                Local::delete($relative);
             }
         }
         throw $error;
@@ -240,8 +240,8 @@ function update(): string
     if ($cover !== []) {
         foreach ($oldCovers as $oldCover) {
             $relative = upload_path((string) $oldCover['file_path']);
-            if ($relative !== null && Storage::check($relative)) {
-                Storage::delete($relative);
+            if ($relative !== null && Local::check($relative)) {
+                Local::delete($relative);
             }
         }
     }
