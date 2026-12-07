@@ -1,7 +1,7 @@
 -- Pasar Kampus schema (PostgreSQL only, fresh database).
 -- Target database must be created beforehand; this file never drops or creates databases.
 
-DROP TABLE IF EXISTS invoice, attachments, reports, offer, purchase,
+DROP TABLE IF EXISTS invoice, attachments, report_users, offer, purchase,
     products_tags, products, tags, user_preferences, categories, campuses,
     social_media, user_profiles, users CASCADE;
 
@@ -168,7 +168,7 @@ CREATE TABLE offer (
 
 CREATE INDEX idx_offer_product_status ON offer (product_id, status);
 
-CREATE TABLE reports (
+CREATE TABLE report_users (
     report_id SERIAL PRIMARY KEY,
     user_id INT,
     product_id INT,
@@ -176,8 +176,8 @@ CREATE TABLE reports (
     description VARCHAR(255),
     review_status VARCHAR(20) NOT NULL DEFAULT 'Menunggu' CHECK (review_status IN ('Menunggu', 'Selesai', 'Diabaikan')),
     decision VARCHAR(20) CHECK (decision IN ('Abaikan', 'Suspend', 'Banned')),
-    CONSTRAINT fk_reports_users FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
-    CONSTRAINT fk_reports_products FOREIGN KEY (product_id) REFERENCES products(product_id) ON DELETE CASCADE,
+    CONSTRAINT fk_report_users_users FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
+    CONSTRAINT fk_report_users_products FOREIGN KEY (product_id) REFERENCES products(product_id) ON DELETE CASCADE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
@@ -193,7 +193,7 @@ CREATE TABLE attachments (
     file_name VARCHAR(255) NOT NULL,
     file_type VARCHAR(255),
     file_size INT,
-    CONSTRAINT fk_attachments_reports FOREIGN KEY (report_id) REFERENCES reports(report_id) ON DELETE SET NULL,
+    CONSTRAINT fk_attachments_report_users FOREIGN KEY (report_id) REFERENCES report_users(report_id) ON DELETE SET NULL,
     CONSTRAINT fk_attachments_products FOREIGN KEY (product_id) REFERENCES products(product_id) ON DELETE SET NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP

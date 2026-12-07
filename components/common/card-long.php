@@ -29,7 +29,7 @@ $editHref = $editUrl !== '' ? $editUrl : route('/barang/edit') . '?id=' . urlenc
 	<div class="card-body d-flex flex-column flex-sm-row gap-3 align-items-start">
 		<div class="pk-card-thumb ratio ratio-1x1 flex-shrink-0">
 			<img class="rounded-3 w-100 h-100 object-fit-cover"
-				src="<?= esc(Local::resolve($imageUrl)) ?>"
+				src="<?= esc(Storage::resolve($imageUrl)) ?>"
 				alt="<?= esc($nama) ?>" width="110" height="110"
 			>
 		</div>

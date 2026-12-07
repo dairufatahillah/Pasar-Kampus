@@ -224,7 +224,7 @@ JOIN products p ON p.product_id = pu.product_id
 WHERE p.item_name = 'Kalkulator Scientific';
 
 -- Report Dummy
-INSERT INTO reports (user_id, product_id, report_type, description, created_at, review_status, decision)
+INSERT INTO report_users (user_id, product_id, report_type, description, created_at, review_status, decision)
 SELECT reporters.user_id, products.product_id, report_data.report_type, report_data.description, report_data.created_at, report_data.review_status, report_data.decision
 FROM (VALUES
     ('fami@test.com', 'Buku Algoritma dan Pemrograman', 'Barang palsu', 'Deskripsi barang tidak sesuai dengan kondisi yang ditawarkan.', TIMESTAMP '2026-01-05 00:00:00', 'Menunggu', NULL),

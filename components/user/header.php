@@ -55,7 +55,7 @@ if ($isLoggedIn) {
         // Stored avatar paths are relative; absolute legacy rows pass through.
         $avatarPath = trim((string) ($headerUser['avatar_path'] ?? ''));
         if ($avatarPath !== '') {
-            $avatarUrl = Local::resolve($avatarPath);
+            $avatarUrl = Storage::resolve($avatarPath);
         }
     }
 }

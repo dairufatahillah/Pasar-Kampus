@@ -40,7 +40,7 @@ $detailUrl = route('/barang/detail?id=' . urlencode((string) $id));
 
 <div class="card product-card h-100<?= $sold ? ' product-card--sold' : '' ?>" data-card-href="<?= esc($detailUrl) ?>">
 	<div class="ratio ratio-1x1 product-card__media">
-		<img src="<?= esc(Local::resolve($foto ?: 'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=300')) ?>" alt="<?= esc($title) ?>" class="card-img-top w-100 h-100 object-fit-cover product-card__img" loading="lazy">
+		<img src="<?= esc(Storage::resolve($foto ?: 'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=300')) ?>" alt="<?= esc($title) ?>" class="card-img-top w-100 h-100 object-fit-cover product-card__img" loading="lazy">
 	</div>
 	<span class="badge product-card__badge product-card__badge--cond-<?= $conditionLevel ?> position-absolute top-0 start-0 m-2"><?= esc($condition) ?></span>
 	<span class="badge product-card__badge product-card__badge--category position-absolute top-0 end-0 m-2"><?= esc($category) ?></span>

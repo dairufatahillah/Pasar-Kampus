@@ -29,7 +29,7 @@ Component::include('admin/header', [
     <div class="admin-stats-grid">
         <div class="admin-stat-card"><span class="admin-stat-title">Barang di katalog</span><strong class="admin-stat-value"><?= esc((string) $stats['products']) ?></strong></div>
         <div class="admin-stat-card"><span class="admin-stat-title">Kategori</span><strong class="admin-stat-value"><?= esc((string) $stats['categories']) ?></strong></div>
-        <div class="admin-stat-card"><span class="admin-stat-title">Laporan menunggu</span><strong class="admin-stat-value"><?= esc((string) $stats['reports']) ?></strong></div>
+        <div class="admin-stat-card"><span class="admin-stat-title">Laporan menunggu</span><strong class="admin-stat-value"><?= esc((string) $stats['report_users']) ?></strong></div>
         <div class="admin-stat-card"><span class="admin-stat-title">Pengguna aktif</span><strong class="admin-stat-value"><?= esc((string) $stats['users']) ?></strong></div>
     </div>
     <div class="admin-analytics-row">

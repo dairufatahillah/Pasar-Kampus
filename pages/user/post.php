@@ -183,8 +183,8 @@ function update_avatar(): string
         if ($oldAttachmentId > 0) {
             DB::query('DELETE FROM attachments WHERE attachment_id = ?', [$oldAttachmentId]);
             $oldPath = avatar_upload_path($oldFilePath);
-            if ($oldPath !== null && Local::check($oldPath)) {
-                Local::delete($oldPath);
+            if ($oldPath !== null && Storage::check($oldPath)) {
+                Storage::delete($oldPath);
             }
         }
         unset($_SESSION['avatar_url']);
@@ -202,7 +202,7 @@ function update_avatar(): string
         throw new InvalidArgumentException('Gunakan foto JPG, PNG, atau WEBP.');
     }
     $fileName = 'profile_' . $userId . '_' . bin2hex(random_bytes(8)) . '.' . $extensions[$mime];
-    if (!Local::store('profile', $avatarFile, $fileName)) {
+    if (!Storage::store('profile', $avatarFile, $fileName)) {
         throw new RuntimeException('Foto profil gagal disimpan. Pastikan folder unggahan dapat ditulis.');
     }
     $newPath = 'profile/' . $fileName;
@@ -222,15 +222,15 @@ function update_avatar(): string
         if (DB::connection()->inTransaction()) {
             DB::connection()->rollBack();
         }
-        Local::delete($newPath);
+        Storage::delete($newPath);
         throw $error;
     }
 
     if ($oldAttachmentId > 0) {
         DB::query('DELETE FROM attachments WHERE attachment_id = ?', [$oldAttachmentId]);
         $oldPath = avatar_upload_path($oldFilePath);
-        if ($oldPath !== null && Local::check($oldPath)) {
-            Local::delete($oldPath);
+        if ($oldPath !== null && Storage::check($oldPath)) {
+            Storage::delete($oldPath);
         }
     }
 

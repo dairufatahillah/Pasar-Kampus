@@ -8,7 +8,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
     redirect('/admin/laporan', 303);
 }
 
-const REPORT_FROM = " FROM reports r
+const REPORT_FROM = " FROM report_users r
     LEFT JOIN users reporter_user ON reporter_user.user_id = r.user_id
     LEFT JOIN user_profiles reporter ON reporter.user_id = reporter_user.user_id
     LEFT JOIN products product ON product.product_id = r.product_id
@@ -28,7 +28,7 @@ function single(): ?array
             COALESCE(r.decision, '') AS keputusan,
             r.created_at,
             (SELECT COALESCE(json_agg(a.file_path), '[]'::json) FROM attachments a WHERE a.report_id = r.report_id) AS bukti
-         FROM reports r
+         FROM report_users r
          LEFT JOIN users reporter_user ON reporter_user.user_id = r.user_id
          LEFT JOIN user_profiles reporter ON reporter.user_id = reporter_user.user_id
          LEFT JOIN products product ON product.product_id = r.product_id
@@ -40,7 +40,7 @@ function single(): ?array
     if (!$report) {
         return null;
     }
-    $report['bukti'] = array_map([Local::class, 'resolve'], json_decode((string) $report['bukti'], true) ?: []);
+    $report['bukti'] = array_map([Storage::class, 'resolve'], json_decode((string) $report['bukti'], true) ?: []);
     return $report;
 }
 
@@ -72,7 +72,7 @@ function table(): array
         ];
     }
 
-    $total = (int) DB::fetch(DB::query('SELECT COUNT(*) AS total FROM reports'))['total'];
+    $total = (int) DB::fetch(DB::query('SELECT COUNT(*) AS total FROM report_users'))['total'];
     $filtered = (int) DB::fetch(DB::query('SELECT COUNT(DISTINCT r.report_id) AS total' . REPORT_FROM . $where, $bindings))['total'];
     $orderColumns = [
         0 => 'r.report_id',

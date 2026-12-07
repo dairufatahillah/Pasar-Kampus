@@ -27,7 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'submi
     }
 
     $stmt = DB::query(
-        "INSERT INTO reports (user_id, product_id, report_type, description, review_status, decision, created_at, updated_at)
+        "INSERT INTO report_users (user_id, product_id, report_type, description, review_status, decision, created_at, updated_at)
          VALUES (?, ?, ?, ?, 'Menunggu', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
          RETURNING report_id",
         [$userId, $validProductId, $reportType, $deskripsi]
@@ -38,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'submi
     // Process file attachments if provided
     if ($reportId > 0 && isset($_FILES['lampiran'])) {
         $files = $_FILES['lampiran'];
-        $uploadTarget = 'reports';
+        $uploadTarget = 'report_users';
 
         $names = is_array($files['name']) ? $files['name'] : [$files['name']];
         $tmpNames = is_array($files['tmp_name']) ? $files['tmp_name'] : [$files['tmp_name']];
@@ -52,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'submi
             $ext = pathinfo((string)$origName, PATHINFO_EXTENSION);
             $cleanName = 'report_' . $reportId . '_' . bin2hex(random_bytes(6)) . ($ext ? '.' . strtolower($ext) : '.jpg');
 
-            if (!Local::store($uploadTarget, ['error' => $errors[$idx], 'tmp_name' => $tmpNames[$idx]], $cleanName)) {
+            if (!Storage::store($uploadTarget, ['error' => $errors[$idx], 'tmp_name' => $tmpNames[$idx]], $cleanName)) {
                 continue;
             }
 

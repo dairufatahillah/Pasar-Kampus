@@ -65,7 +65,7 @@ $conditionLevel = (int) $product['condition'];
 $conditionLevel = $conditionLevel >= 1 && $conditionLevel <= 4 ? $conditionLevel : 3;
 
 $gallery = json_decode((string) $product['gallery'], true) ?: [(string) $product['image']];
-$gallery = array_map([Local::class, 'resolve'], $gallery);
+$gallery = array_map([Storage::class, 'resolve'], $gallery);
 $tags = json_decode((string) $product['tags'], true) ?: [];
 $mainImage = $gallery[0] ?? '';
 
@@ -76,7 +76,7 @@ $sellerHeader = DB::fetch(DB::query(
 $sellerAvatarPath = trim((string) ($sellerHeader['avatar_path'] ?? ''));
 $sellerAvatarUrl = $sellerAvatarPath === ''
     ? asset('img/profile-placeholder.webp')
-    : Local::resolve($sellerAvatarPath);
+    : Storage::resolve($sellerAvatarPath);
 
 $preferredRow = DB::query('SELECT user_preferred_category_ids(?) AS ids', [(int) ($buyerId ?? 0)], 'fetch');
 $preferredIds = is_array($preferredRow) ? (string) $preferredRow['ids'] : '[]';
@@ -334,7 +334,7 @@ $conditionByLabel = ['Bekas' => 1, 'Cukup' => 2, 'Baik' => 3, 'Sangat Bagus' => 
                 ?>
                 <a class="pk-rec__card" href="<?= esc(route('/barang/detail?id=' . (int) $item['id'])) ?>">
                     <div class="pk-rec__media">
-                        <img src="<?= esc(Local::resolve((string) $item['image'])) ?>" alt="" loading="lazy">
+                        <img src="<?= esc(Storage::resolve((string) $item['image'])) ?>" alt="" loading="lazy">
                         <span class="badge <?= esc($conditionBadge[$recLevel]) ?> position-absolute top-0 start-0 m-2"><?= esc((string) $item['condition']) ?></span>
                     </div>
                     <div class="pk-rec__body">

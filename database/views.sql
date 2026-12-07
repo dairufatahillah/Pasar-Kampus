@@ -192,7 +192,7 @@ CREATE OR REPLACE VIEW v_admin_stats AS
 SELECT
     (SELECT COUNT(*) FROM products) AS products,
     (SELECT COUNT(*) FROM categories) AS categories,
-    (SELECT COUNT(*) FROM reports WHERE review_status = 'Menunggu') AS reports,
+    (SELECT COUNT(*) FROM report_users WHERE review_status = 'Menunggu') AS report_users,
     (SELECT COUNT(*) FROM users WHERE account_status = 'Aktif') AS users;
 
 CREATE OR REPLACE VIEW v_admin_campus_distribution AS
@@ -214,7 +214,7 @@ FROM purchase pu
 JOIN products p ON p.product_id = pu.product_id
 UNION ALL
 SELECT 'Laporan masuk', rp.report_type, rp.created_at
-FROM reports rp;
+FROM report_users rp;
 
 CREATE OR REPLACE VIEW v_categories AS
 SELECT categories_id AS id, category_name AS name

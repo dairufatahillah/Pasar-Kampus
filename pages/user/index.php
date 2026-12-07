@@ -39,7 +39,7 @@ $selectedCategories = array_map('strval', json_decode((string) ($profile['catego
 $profileName = trim((string) ($profile['name'] ?? '')) ?: 'Pengguna';
 $avatarUrl = trim((string) ($profile['avatar_url'] ?? ''));
 $hasAvatar = $avatarUrl !== '';
-$avatarUrl = $hasAvatar ? Local::resolve($avatarUrl) : asset('img/profile-placeholder.webp');
+$avatarUrl = $hasAvatar ? Storage::resolve($avatarUrl) : asset('img/profile-placeholder.webp');
 ?>
 
 <?php Component::include('user/header', ['title' => 'Profil Saya']); ?>
